@@ -49,7 +49,7 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 | 4. Acabados | Pintura y mobiliario | Metas, patrimonio y proyección con gráficos | ⏳ Pendiente |
 | 5. Entrega | Entrega de llaves | Publicarla gratis, instalarla como PWA y agregar recordatorios | ⏳ Pendiente |
 
-**Fase actual:** 1 — Cimientos (aún no iniciada).
+**Fase actual:** 1 — Cimientos (en curso).
 > Claude actualiza esta tabla cuando yo confirmo con "ok" que una fase terminó.
 
 ---
@@ -95,8 +95,11 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 
 ```
 mis-finanzas/
-├── README.md    ← la placa de la obra: nombre y descripción del proyecto
-└── CLAUDE.md    ← este plano maestro
+├── README.md         ← la placa de la obra: nombre y descripción del proyecto
+├── CLAUDE.md         ← este plano maestro
+├── index.html        ← la estructura: muros y ambientes (las 6 pantallas)
+└── css/
+    └── estilos.css   ← el cuadro de acabados: colores, tamaños, espacios
 ```
 
 ---

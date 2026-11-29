@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<!--
+  index.html — LA ESTRUCTURA DE LA CASA
+  Aquí van los "muros y ambientes": qué pantallas hay y qué contiene cada una.
+  No dice cómo se ve (eso es el CSS) ni hace cálculos (eso será el JavaScript en la Fase 2).
+  Todos los números son DATOS DE PRUEBA inventados.
+-->
+<html lang="es">
+<head>
+  <!-- La cabecera es como el cajetín del plano: datos técnicos que no se ven en la obra -->
+  <meta charset="UTF-8">
+  <!-- Le dice al celular: "usa el ancho real de la pantalla, no hagas zoom raro" -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Finanzas</title>
+  <!-- Conectamos la hoja de acabados (CSS) -->
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <!-- ===================== ENCABEZADO (la fachada) ===================== -->
+  <header class="encabezado">
+    <h1>Mis Finanzas</h1>
+    <!-- Enlace a la pantalla de recordatorios (el # apunta al id de una sección) -->
+    <a href="#recordatorios" class="boton-icono" aria-label="Recordatorios">🔔</a>
+  </header>
+
+  <main>
+
+    <!-- ===================== PANTALLA 1: INICIO ===================== -->
+    <!-- Cada <section class="pantalla"> es un AMBIENTE de la casa -->
+    <section id="inicio" class="pantalla">
+      <h2>Resumen de noviembre</h2>
+
+      <!-- Tarjeta principal: el saldo -->
+      <div class="tarjeta tarjeta-destacada">
+        <p class="etiqueta">Saldo disponible</p>
+        <p class="monto-grande">$1,245.50</p>
+      </div>
+
+      <!-- Dos tarjetas lado a lado: ingresos y gastos -->
+      <div class="fila-dos">
+        <div class="tarjeta">
+          <p class="etiqueta">Ingresos del mes</p>
+          <p class="monto positivo">+$800.00</p>
+        </div>
+        <div class="tarjeta">
+          <p class="etiqueta">Gastos del mes</p>
+          <p class="monto negativo">−$354.50</p>
+        </div>
+      </div>
+
+      <h3>Últimos movimientos</h3>
+      <!-- <ul> = lista. Cada <li> es un movimiento -->
+      <ul class="lista">
+        <li class="item">
+          <div>
+            <p class="item-titulo">Comida</p>
+            <p class="item-detalle">27 nov · Almuerzo en la U</p>
+          </div>
+          <p class="monto negativo">−$4.50</p>
+        </li>
+        <li class="item">
+          <div>
+            <p class="item-titulo">Freelance / proyectos</p>
+            <p class="item-detalle">25 nov · Render para cliente</p>
+          </div>
+          <p class="monto positivo">+$150.00</p>
+        </li>
+        <li class="item">
+          <div>
+            <p class="item-titulo">Universidad y materiales</p>
+            <p class="item-detalle">22 nov · Cartón para maqueta</p>
+          </div>
+          <p class="monto negativo">−$18.00</p>
+        </li>
+      </ul>
+
+      <h3>Próximo recordatorio</h3>
+      <div class="tarjeta aviso">
+        <p class="item-titulo">Transferir a inversión</p>
+        <p class="item-detalle">1 dic · $50.00</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== PANTALLA 2: MOVIMIENTOS ===================== -->
+    <section id="movimientos" class="pantalla">
+      <h2>Anotar movimiento</h2>
+
+      <!-- <form> es el formulario. En la Fase 2 el JavaScript lo hará funcionar -->
+      <form class="tarjeta formulario">
+
+        <!-- Selector Ingreso / Gasto (dos opciones, solo se elige una) -->
+        <div class="selector-tipo">
+          <input type="radio" id="tipo-gasto" name="tipo" value="gasto" checked>
+          <label for="tipo-gasto">Gasto</label>
+          <input type="radio" id="tipo-ingreso" name="tipo" value="ingreso">
+          <label for="tipo-ingreso">Ingreso</label>
+        </div>
+
+        <!-- Cada <label> es el rótulo; cada <input> es la casilla para escribir -->
+        <label for="monto">Monto (USD)</label>
+        <input type="number" id="monto" placeholder="0.00" step="0.01" min="0">
+
+        <label for="categoria">Categoría</label>
+        <select id="categoria">
+          <optgroup label="Gastos">
+            <option>Comida</option>
+            <option>Transporte</option>
+            <option>Vivienda y servicios</option>
+            <option>Universidad y materiales</option>
+            <option>Salud</option>
+            <option>Seguros</option>
+            <option>Ropa y cuidado personal</option>
+            <option>Entretenimiento</option>
+            <option>Suscripciones</option>
+            <option>Deudas</option>
+            <option>Ahorro e inversión</option>
+            <option>Otros gastos</option>
+          </optgroup>
+          <optgroup label="Ingresos">
+            <option>Sueldo / trabajo</option>
+            <option>Freelance / proyectos</option>
+            <option>Regalos / mesada</option>
+            <option>Rendimientos de inversión</option>
+            <option>Otros ingresos</option>
+          </optgroup>
+        </select>
+
+        <label for="fecha">Fecha</label>
+        <input type="date" id="fecha">
+
+        <label for="nota">Nota (opcional)</label>
+        <input type="text" id="nota" placeholder="Ej: Almuerzo en la U">
+
+        <button type="button" class="boton">Guardar</button>
+      </form>
+
+      <h3>Historial</h3>
+      <ul class="lista">
+        <li class="item">
+          <div>
+            <p class="item-titulo">Comida</p>
+            <p class="item-detalle">27 nov · Almuerzo en la U</p>
+          </div>
+          <p class="monto negativo">−$4.50</p>
+        </li>
+        <li class="item">
+          <div>
+            <p class="item-titulo">Freelance / proyectos</p>
+            <p class="item-detalle">25 nov · Render para cliente</p>
+          </div>
+          <p class="monto positivo">+$150.00</p>
+        </li>
+        <li class="item">
+          <div>
+            <p class="item-titulo">Transporte</p>
+            <p class="item-detalle">24 nov · Bus</p>
+          </div>
+          <p class="monto negativo">−$0.70</p>
+        </li>
+      </ul>
+    </section>
+
+
+    <!-- ===================== PANTALLA 3: METAS ===================== -->
+    <section id="metas" class="pantalla">
+      <h2>Mis metas</h2>
+
+      <!-- Cada meta es una tarjeta con una barra de progreso.
+           La barra es una "caja" (barra) con otra caja adentro (barra-relleno).
+           El ancho del relleno (style="width: 40%") es el porcentaje de avance. -->
+      <div class="tarjeta meta">
+        <div class="meta-encabezado">
+          <p class="item-titulo">Fondo de emergencia</p>
+          <p class="item-detalle">40%</p>
+        </div>
+        <div class="barra"><div class="barra-relleno" style="width: 40%"></div></div>
+        <p class="item-detalle">$400.00 de $1,000.00</p>
+      </div>
+
+      <div class="tarjeta meta">
+        <div class="meta-encabezado">
+          <p class="item-titulo">Pago de ortodoncia</p>
+          <p class="item-detalle">65%</p>
+        </div>
+        <div class="barra"><div class="barra-relleno" style="width: 65%"></div></div>
+        <p class="item-detalle">$780.00 de $1,200.00</p>
+      </div>
+
+      <!-- ✏️ TU PARTE: escribe aquí la tarjeta de la meta "Seguro médico".
+           Datos de prueba: llevas $90.00 de $300.00 (eso es el 30%).
+           Pista: mira cómo están hechas las dos tarjetas de arriba. -->
+
+
+      <div class="tarjeta meta">
+        <div class="meta-encabezado">
+          <p class="item-titulo">Inversión</p>
+          <p class="item-detalle">15%</p>
+        </div>
+        <div class="barra"><div class="barra-relleno" style="width: 15%"></div></div>
+        <p class="item-detalle">$300.00 de $2,000.00</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== PANTALLA 4: PATRIMONIO ===================== -->
+    <section id="patrimonio" class="pantalla">
+      <h2>Patrimonio</h2>
+
+      <div class="tarjeta tarjeta-destacada">
+        <p class="etiqueta">Patrimonio neto (activos − pasivos)</p>
+        <p class="monto-grande">$2,525.50</p>
+      </div>
+
+      <div class="fila-dos">
+        <div class="tarjeta">
+          <h3>Activos</h3>
+          <ul class="lista-simple">
+            <li><span>Banco</span><span>$1,100.00</span></li>
+            <li><span>Efectivo</span><span>$145.50</span></li>
+            <li><span>Inversiones</span><span>$1,580.00</span></li>
+          </ul>
+          <p class="total">Total: <strong>$2,825.50</strong></p>
+        </div>
+        <div class="tarjeta">
+          <h3>Pasivos</h3>
+          <ul class="lista-simple">
+            <li><span>Tarjeta</span><span>$300.00</span></li>
+            <li><span>Préstamos</span><span>$0.00</span></li>
+          </ul>
+          <p class="total">Total: <strong>$300.00</strong></p>
+        </div>
+      </div>
+
+      <h3>Evolución mensual</h3>
+      <!-- Espacio reservado: el gráfico llega en la Fase 4 -->
+      <div class="espacio-grafico">Aquí irá el gráfico (Fase 4)</div>
+    </section>
+
+
+    <!-- ===================== PANTALLA 5: PROYECCIÓN ===================== -->
+    <section id="proyeccion" class="pantalla">
+      <h2>Proyección de inversión</h2>
+
+      <form class="tarjeta formulario">
+        <label for="aporte">Aporte mensual (USD)</label>
+        <input type="number" id="aporte" placeholder="50.00" step="0.01" min="0">
+
+        <label for="tasa">Tasa anual a simular (%)</label>
+        <input type="number" id="tasa" placeholder="8" step="0.1" min="0">
+
+        <label for="anios">Años</label>
+        <input type="number" id="anios" value="8" min="1">
+
+        <button type="button" class="boton">Simular</button>
+      </form>
+
+      <div class="tarjeta tarjeta-destacada">
+        <p class="etiqueta">Tendrías aproximadamente</p>
+        <p class="monto-grande">$ —</p>
+      </div>
+
+      <div class="espacio-grafico">Aquí irá el gráfico (Fase 4)</div>
+    </section>
+
+
+    <!-- ===================== PANTALLA 6: RECORDATORIOS ===================== -->
+    <section id="recordatorios" class="pantalla">
+      <h2>Recordatorios</h2>
+      <ul class="lista">
+        <li class="item">
+          <div>
+            <p class="item-titulo">Transferir a inversión</p>
+            <p class="item-detalle">Cada día 1 · $50.00</p>
+          </div>
+          <input type="checkbox" aria-label="Hecho">
+        </li>
+        <li class="item">
+          <div>
+            <p class="item-titulo">Pagar tarjeta de crédito</p>
+            <p class="item-detalle">Cada día 15</p>
+          </div>
+          <input type="checkbox" aria-label="Hecho">
+        </li>
+        <li class="item">
+          <div>
+            <p class="item-titulo">Cuota de ortodoncia</p>
+            <p class="item-detalle">Cada día 20 · $60.00</p>
+          </div>
+          <input type="checkbox" aria-label="Hecho">
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- ===================== MENÚ INFERIOR (los pasillos) ===================== -->
+  <!-- Cada enlace lleva a un ambiente. href="#metas" busca la sección con id="metas" -->
+  <nav class="menu">
+    <a href="#inicio">🏠<span>Inicio</span></a>
+    <a href="#movimientos">✏️<span>Anotar</span></a>
+    <a href="#metas">🎯<span>Metas</span></a>
+    <a href="#patrimonio">📊<span>Patrimonio</span></a>
+    <a href="#proyeccion">📈<span>Proyección</span></a>
+  </nav>
+
+</body>
+</html>

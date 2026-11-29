@@ -1,0 +1,228 @@
+/*
+  estilos.css — EL CUADRO DE ACABADOS
+  Si el HTML son los muros, aquí decidimos colores, tamaños, espacios y tipografía.
+  Cada "regla" dice: a QUÉ elemento (selector) y QUÉ acabado le damos (propiedades).
+*/
+
+/* ---------- 1. PALETA DE MATERIALES (variables) ----------
+   Definimos los colores una sola vez. Si mañana quieres otro verde,
+   lo cambias aquí y se actualiza en toda la casa. */
+:root {
+  --fondo: #f3f5f4;        /* el piso */
+  --superficie: #ffffff;   /* las tarjetas */
+  --texto: #1c2421;        /* texto principal */
+  --texto-suave: #66716c;  /* texto secundario */
+  --borde: #dfe4e1;
+  --principal: #1f6f5c;    /* verde: color de la marca */
+  --positivo: #1f8a4c;     /* ingresos */
+  --negativo: #c0392b;     /* gastos */
+  --aviso: #fff4dc;        /* fondo de recordatorios */
+  --radio: 12px;           /* qué tan redondeadas son las esquinas */
+}
+
+/* ---------- 2. LIMPIEZA DEL TERRENO ----------
+   Los navegadores traen márgenes por defecto. Los quitamos para empezar parejo. */
+* {
+  box-sizing: border-box; /* el borde y el relleno cuentan DENTRO del ancho */
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  /* Fuentes del sistema: no descargamos nada de internet */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.5;
+  padding-bottom: 80px; /* espacio para que el menú inferior no tape contenido */
+}
+
+/* ---------- 3. ENCABEZADO ---------- */
+.encabezado {
+  display: flex;                    /* pone los hijos en fila */
+  justify-content: space-between;   /* título a la izquierda, campana a la derecha */
+  align-items: center;
+  padding: 16px 20px;
+  background: var(--principal);
+  color: white;
+}
+.encabezado h1 { font-size: 1.25rem; }
+.boton-icono { font-size: 1.4rem; text-decoration: none; }
+
+/* ---------- 4. CONTENEDOR PRINCIPAL ---------- */
+main {
+  max-width: 600px;  /* en la compu no se estira demasiado */
+  margin: 0 auto;    /* lo centra */
+  padding: 20px 16px;
+}
+
+h2 { font-size: 1.4rem; margin-bottom: 16px; }
+h3 { font-size: 1rem; margin: 24px 0 10px; color: var(--texto-suave); }
+
+/* ---------- 5. MOSTRAR UNA PANTALLA A LA VEZ (sin JavaScript) ----------
+   Todas las pantallas están ocultas...                                    */
+.pantalla {
+  display: none;
+  /* Al saltar a una pantalla, el navegador baja hasta ella y esconde el encabezado.
+     Este "margen de llegada" le dice que se detenga antes, dejando ver el encabezado. */
+  scroll-margin-top: 200px;
+}
+/* ...menos la que tiene el # en la dirección (ej: index.html#metas).
+   :target significa "la sección a la que apunta el enlace".               */
+.pantalla:target { display: block; }
+/* Si no hay ningún # en la dirección, mostramos Inicio. */
+body:not(:has(.pantalla:target)) #inicio { display: block; }
+
+/* ---------- 6. TARJETAS (las "losas" donde va la información) ---------- */
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.tarjeta-destacada {
+  background: var(--principal);
+  color: white;
+  border: none;
+}
+.tarjeta-destacada .etiqueta { color: rgba(255, 255, 255, 0.8); }
+.aviso { background: var(--aviso); border-color: #f0dca8; }
+
+/* Dos tarjetas lado a lado (grid = retícula, como en un plano) */
+.fila-dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* dos columnas iguales */
+  gap: 12px;
+}
+.fila-dos .tarjeta { margin-bottom: 0; }
+.fila-dos h3 { margin-top: 0; }
+
+/* ---------- 7. TEXTOS Y MONTOS ---------- */
+.etiqueta { font-size: 0.85rem; color: var(--texto-suave); }
+.monto-grande { font-size: 2rem; font-weight: 700; }
+.monto { font-weight: 600; font-variant-numeric: tabular-nums; }
+.positivo { color: var(--positivo); }
+.negativo { color: var(--negativo); }
+
+/* ---------- 8. LISTAS DE MOVIMIENTOS ---------- */
+.lista { list-style: none; }
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 12px 16px;
+  margin-bottom: 8px;
+}
+.item-titulo { font-weight: 600; }
+.item-detalle { font-size: 0.85rem; color: var(--texto-suave); }
+
+.lista-simple { list-style: none; font-size: 0.9rem; }
+.lista-simple li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+.total { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--borde); }
+
+/* ---------- 9. FORMULARIOS ---------- */
+.formulario {
+  display: flex;
+  flex-direction: column; /* todo en columna, uno debajo del otro */
+  gap: 6px;
+}
+.formulario label { font-size: 0.85rem; font-weight: 600; margin-top: 8px; }
+.formulario input,
+.formulario select {
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font-size: 1rem;
+  background: var(--superficie);
+  color: var(--texto);
+}
+.boton {
+  margin-top: 16px;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--principal);
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Selector Gasto / Ingreso: escondemos el círculo y pintamos la etiqueta como botón */
+.selector-tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.selector-tipo input { display: none; }
+.selector-tipo label {
+  margin: 0;
+  text-align: center;
+  padding: 10px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  cursor: pointer;
+}
+/* "+" significa: el label que va JUSTO DESPUÉS del input marcado */
+#tipo-gasto:checked + label { background: var(--negativo); color: white; border-color: var(--negativo); }
+#tipo-ingreso:checked + label { background: var(--positivo); color: white; border-color: var(--positivo); }
+
+/* ---------- 10. METAS Y BARRA DE PROGRESO ---------- */
+.meta-encabezado { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.barra {
+  height: 10px;
+  background: var(--borde);   /* el "riel" vacío */
+  border-radius: 999px;
+  overflow: hidden;           /* que el relleno no se salga de las esquinas */
+  margin-bottom: 6px;
+}
+.barra-relleno {
+  height: 100%;
+  background: var(--principal); /* la parte llena */
+}
+
+/* ---------- 11. ESPACIO RESERVADO PARA GRÁFICOS ---------- */
+.espacio-grafico {
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--borde);  /* línea punteada, como un elemento proyectado */
+  border-radius: var(--radio);
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* ---------- 12. MENÚ INFERIOR ---------- */
+.menu {
+  position: fixed;  /* se queda pegado abajo aunque hagas scroll */
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  background: var(--superficie);
+  border-top: 1px solid var(--borde);
+  padding: 8px 0 12px;
+}
+.menu a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  font-size: 1.2rem;
+  color: var(--texto);
+}
+.menu span { font-size: 0.7rem; color: var(--texto-suave); }
+
+/* ---------- 13. PANTALLAS MUY ANGOSTAS ----------
+   @media = "solo si la pantalla mide menos de 360px".
+   En celulares pequeños, las dos columnas pasan a ser una. */
+@media (max-width: 360px) {
+  .fila-dos { grid-template-columns: 1fr; }
+}

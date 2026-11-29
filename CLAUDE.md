@@ -1,0 +1,107 @@
+# CLAUDE.md — Mi app de finanzas personales
+
+> Este archivo es el **plano maestro** del proyecto. Claude lo lee al empezar cada sesión,
+> así como un maestro de obra revisa los planos antes de empezar la jornada.
+
+---
+
+## 👤 Quién soy
+- Estudiante de arquitectura en Ecuador.
+- Nunca he programado en serio: **estoy aprendiendo mientras construyo**.
+- Idioma de trabajo: **español**.
+
+---
+
+## 🏠 Qué es la app
+Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como **PWA**
+(una página web que se puede instalar como si fuera una app).
+
+- **Moneda:** dólares (USD). Formato: punto para decimales y coma para miles → `$1,234.56`.
+- **Usuario:** solo yo (no hace falta registro de varios usuarios).
+
+### Funciones
+1. **Movimientos:** anotar ingresos y gastos con monto, categoría, fecha y nota.
+2. **Metas** con barra de progreso. Yo defino el monto objetivo de cada una:
+   - Fondo de emergencia
+   - Pago de ortodoncia
+   - Seguro médico
+   - Inversión
+3. **Patrimonio mensual:** activos − pasivos, y su evolución en un gráfico.
+   - Activos (lo que tengo): banco, efectivo, inversiones.
+   - Pasivos (lo que debo): tarjeta de crédito, préstamos, otras deudas.
+### Categorías iniciales (propuestas por Claude, se pueden editar)
+- **Ingresos:** Sueldo / trabajo, Freelance / proyectos, Regalos / mesada, Rendimientos de inversión, Otros ingresos.
+- **Gastos:** Comida, Transporte, Vivienda y servicios, Universidad y materiales, Salud (incluye ortodoncia), Seguros, Ropa y cuidado personal, Entretenimiento, Suscripciones, Deudas (pago de tarjeta o préstamo), Ahorro e inversión, Otros gastos.
+
+4. **Proyección de inversión** a 8 años o más: yo pongo el aporte mensual y la tasa
+   que quiero simular, y la app muestra el gráfico.
+5. **Recordatorios:** transferir a mis cuentas de inversión y pagos del mes.
+
+---
+
+## 🧱 Plan por fases (no saltarse ninguna)
+
+| Fase | Analogía de obra | Qué se hace | Estado |
+|------|------------------|-------------|--------|
+| 1. Cimientos | Planos y maqueta | HTML y CSS: las pantallas, sin funcionar todavía | ⏳ Pendiente |
+| 2. Estructura | Columnas y vigas | JavaScript: anotar movimientos y calcular saldos (guardado local en el navegador) | ⏳ Pendiente |
+| 3. Instalaciones | Agua y electricidad | Base de datos en la nube para sincronizar celular y compu. **Antes de elegir, Claude explica las opciones gratuitas y yo decido.** | ⏳ Pendiente |
+| 4. Acabados | Pintura y mobiliario | Metas, patrimonio y proyección con gráficos | ⏳ Pendiente |
+| 5. Entrega | Entrega de llaves | Publicarla gratis, instalarla como PWA y agregar recordatorios | ⏳ Pendiente |
+
+**Fase actual:** 1 — Cimientos (aún no iniciada).
+> Claude actualiza esta tabla cuando yo confirmo con "ok" que una fase terminó.
+
+---
+
+## 📐 Reglas para trabajar conmigo
+
+### Cómo enseñar
+- Explícame **en español**, con **analogías de arquitectura**, qué hace cada archivo
+  y cada bloque de código importante.
+- Cuando me des instrucciones de cómo hacer algo (instalar, publicar, configurar),
+  haz una **guía visual paso a paso**.
+- Si mi pedido es ambiguo o pobre, **dímelo y hazme preguntas** antes de actuar.
+
+### Cómo avanzar
+- Trabaja **una sola fase a la vez**.
+- **Espera mi "ok"** antes de pasar a la siguiente fase.
+- En cada fase, **deja una pequeña parte para que yo la escriba**:
+  - Dime exactamente qué parte me toca y dónde va.
+  - Si me trabo, dame **pistas graduales** (primero una pista suave, luego más concreta),
+    no la solución completa de golpe.
+  - **Revisa lo que hice**: qué está bien, qué corregir y por qué.
+- Al terminar cada fase, dame un **resumen corto de lo que aprendí**
+  (y guárdalo en la sección "Bitácora de aprendizaje" de abajo).
+
+### Cómo escribir el código
+- Código **simple** y **comentado en español**.
+- **Nada de frameworks** (React, Vue, etc.) hasta que haga falta.
+  Si hace falta uno, **explícame por qué** antes de usarlo.
+- Preferir HTML, CSS y JavaScript "puros" (vanilla).
+- Nombres de archivos y carpetas claros y en minúsculas.
+
+### Privacidad y seguridad (no negociable)
+- **Nunca subas mis datos** a ningún lado sin preguntarme primero.
+- **Nunca conectes servicios externos** (bases de datos, APIs, hosting, librerías de internet)
+  sin preguntarme primero y explicarme qué implica.
+- Mis datos financieros reales no se escriben en el código ni en ejemplos;
+  usar datos de prueba inventados.
+
+---
+
+## 🗂️ Estructura de archivos
+> Se irá llenando a medida que avancen las fases. Claude explica cada archivo nuevo.
+
+```
+mis-finanzas/
+├── README.md    ← la placa de la obra: nombre y descripción del proyecto
+└── CLAUDE.md    ← este plano maestro
+```
+
+---
+
+## 📒 Bitácora de aprendizaje
+> Resumen de lo aprendido al cerrar cada fase.
+
+- *(todavía nada)*

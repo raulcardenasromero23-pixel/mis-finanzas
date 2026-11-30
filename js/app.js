@@ -98,11 +98,15 @@ function calcularIngresosDelMes(movimientos) {
   return total;
 }
 
-// ✏️ TU PARTE: suma solo los GASTOS de este mes.
-// Ahora siempre devuelve 0, por eso la tarjeta "Gastos del mes" muestra $0.00.
-// Pista: mira la función de arriba.
+// ✏️ Función escrita por mí (Fase 2): suma solo los GASTOS de este mes
 function calcularGastosDelMes(movimientos) {
-  return 0;
+  let total = 0;                                  // empezamos la cuenta en cero
+  for (const mov of movimientos) {                // revisamos cada movimiento, uno por uno
+    if (mov.tipo === "gasto" && mov.fecha.startsWith(mesActual())) {   // ¿es gasto Y de este mes?
+      total = total + mov.monto;                  // si sí, lo sumamos
+    }
+  }
+  return total;                                   // entregamos el resultado (al final)
 }
 
 

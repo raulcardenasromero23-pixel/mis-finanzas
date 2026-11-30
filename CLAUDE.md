@@ -49,7 +49,9 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 | 4. Acabados | Pintura y mobiliario | Metas, patrimonio y proyección con gráficos | ⏳ Pendiente |
 | 5. Entrega | Entrega de llaves | Publicarla gratis, instalarla como PWA y agregar recordatorios | ⏳ Pendiente |
 
-**Fase actual:** 3 — Instalaciones (en curso: eligiendo servicio).
+**Fase actual:** 3 — Instalaciones (en curso).
+- **Decisión (30 nov 2026):** base de datos en la nube = **Firebase** (Firestore + inicio de sesión con Google), plan gratuito Spark.
+  Motivos: funciona sin internet, no se pausa por inactividad, guarda los datos con la misma forma que los movimientos de la Fase 2.
 > Claude actualiza esta tabla cuando yo confirmo con "ok" que una fase terminó.
 
 ---

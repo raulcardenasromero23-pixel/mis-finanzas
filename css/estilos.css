@@ -226,3 +226,25 @@ body:not(:has(.pantalla:target)) #inicio { display: block; }
 @media (max-width: 360px) {
   .fila-dos { grid-template-columns: 1fr; }
 }
+
+/* ---------- 14. FASE 2: piezas nuevas que dibuja el JavaScript ---------- */
+/* Columna derecha de cada movimiento: el monto y el botón de borrar en fila */
+.item-derecha { display: flex; align-items: center; gap: 10px; }
+.boton-borrar {
+  border: none;
+  background: none;
+  color: var(--texto-suave);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+}
+.boton-borrar:hover { color: var(--negativo); }
+/* Mensaje cuando la lista está vacía */
+.vacio {
+  padding: 16px;
+  text-align: center;
+  color: var(--texto-suave);
+  border: 2px dashed var(--borde);
+  border-radius: var(--radio);
+}

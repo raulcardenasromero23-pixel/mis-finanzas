@@ -43,13 +43,13 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 
 | Fase | Analogía de obra | Qué se hace | Estado |
 |------|------------------|-------------|--------|
-| 1. Cimientos | Planos y maqueta | HTML y CSS: las pantallas, sin funcionar todavía | ⏳ Pendiente |
-| 2. Estructura | Columnas y vigas | JavaScript: anotar movimientos y calcular saldos (guardado local en el navegador) | ⏳ Pendiente |
+| 1. Cimientos | Planos y maqueta | HTML y CSS: las pantallas, sin funcionar todavía | ✅ Terminada |
+| 2. Estructura | Columnas y vigas | JavaScript: anotar movimientos y calcular saldos (guardado local en el navegador) | 🚧 En curso |
 | 3. Instalaciones | Agua y electricidad | Base de datos en la nube para sincronizar celular y compu. **Antes de elegir, Claude explica las opciones gratuitas y yo decido.** | ⏳ Pendiente |
 | 4. Acabados | Pintura y mobiliario | Metas, patrimonio y proyección con gráficos | ⏳ Pendiente |
 | 5. Entrega | Entrega de llaves | Publicarla gratis, instalarla como PWA y agregar recordatorios | ⏳ Pendiente |
 
-**Fase actual:** 1 — Cimientos (en curso).
+**Fase actual:** 2 — Estructura (en curso).
 > Claude actualiza esta tabla cuando yo confirmo con "ok" que una fase terminó.
 
 ---
@@ -98,8 +98,10 @@ mis-finanzas/
 ├── README.md         ← la placa de la obra: nombre y descripción del proyecto
 ├── CLAUDE.md         ← este plano maestro
 ├── index.html        ← la estructura: muros y ambientes (las 6 pantallas)
-└── css/
-    └── estilos.css   ← el cuadro de acabados: colores, tamaños, espacios
+├── css/
+│   └── estilos.css   ← el cuadro de acabados: colores, tamaños, espacios
+└── js/
+    └── app.js        ← las instalaciones: guarda, calcula y dibuja los movimientos
 ```
 
 ---
@@ -107,4 +109,11 @@ mis-finanzas/
 ## 📒 Bitácora de aprendizaje
 > Resumen de lo aprendido al cerrar cada fase.
 
-- *(todavía nada)*
+### Fase 1 — Cimientos (HTML y CSS)
+1. HTML es la estructura (muros y ambientes); CSS son los acabados. Cada uno en su archivo.
+2. Las etiquetas se abren y se cierran, como un muro con inicio y final: `<p>...</p>`.
+3. Las clases son tipos repetibles, como las ventanas V1 y V2 de un plano.
+4. El CSS necesita medidas exactas, como una cota (`30%`, `12px`), no palabras como "grande".
+5. Los datos de una pantalla deben coincidir entre sí, como la planta con el corte.
+6. Git guarda versiones con fecha y nota (commit) y las lleva a GitHub (push).
+- Mi parte: la tarjeta de la meta "Seguro médico" (lo logré en el 3er intento, con 2 pistas).

@@ -44,12 +44,12 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 | Fase | Analogía de obra | Qué se hace | Estado |
 |------|------------------|-------------|--------|
 | 1. Cimientos | Planos y maqueta | HTML y CSS: las pantallas, sin funcionar todavía | ✅ Terminada |
-| 2. Estructura | Columnas y vigas | JavaScript: anotar movimientos y calcular saldos (guardado local en el navegador) | 🚧 En curso |
-| 3. Instalaciones | Agua y electricidad | Base de datos en la nube para sincronizar celular y compu. **Antes de elegir, Claude explica las opciones gratuitas y yo decido.** | ⏳ Pendiente |
+| 2. Estructura | Columnas y vigas | JavaScript: anotar movimientos y calcular saldos (guardado local en el navegador) | ✅ Terminada |
+| 3. Instalaciones | Agua y electricidad | Base de datos en la nube para sincronizar celular y compu. **Antes de elegir, Claude explica las opciones gratuitas y yo decido.** | 🚧 En curso |
 | 4. Acabados | Pintura y mobiliario | Metas, patrimonio y proyección con gráficos | ⏳ Pendiente |
 | 5. Entrega | Entrega de llaves | Publicarla gratis, instalarla como PWA y agregar recordatorios | ⏳ Pendiente |
 
-**Fase actual:** 2 — Estructura (en curso).
+**Fase actual:** 3 — Instalaciones (en curso: eligiendo servicio).
 > Claude actualiza esta tabla cuando yo confirmo con "ok" que una fase terminó.
 
 ---
@@ -117,3 +117,13 @@ mis-finanzas/
 5. Los datos de una pantalla deben coincidir entre sí, como la planta con el corte.
 6. Git guarda versiones con fecha y nota (commit) y las lleva a GitHub (push).
 - Mi parte: la tarjeta de la meta "Seguro médico" (lo logré en el 3er intento, con 2 pistas).
+
+### Fase 2 — Estructura (JavaScript)
+1. JavaScript es lo que hace que las cosas pasen: recibe datos, calcula y vuelve a dibujar.
+2. El `id` en el HTML es como el número de ambiente en un plano: así JS sabe dónde escribir.
+3. `localStorage` es una bodega dentro del navegador: guarda texto, sobrevive al cerrar y no sale a internet.
+4. El bucle `for` revisa una lista elemento por elemento, como revisar facturas una por una.
+5. `if` toma decisiones; `&&` exige dos condiciones a la vez.
+6. `return` entrega el resultado y termina la función: lo que va después no se ejecuta.
+7. JavaScript solo entiende instrucciones exactas, como un plano necesita cotas.
+- Mi parte: la función `calcularGastosDelMes` (lo logré en el 2do intento, con 2 pistas).

@@ -24,6 +24,7 @@
     <!-- Enlace a la pantalla de recordatorios (el # apunta al id de una sección) -->
     <div class="encabezado-acciones">
       <a href="#recordatorios" class="boton-icono" aria-label="Recordatorios">🔔</a>
+      <a href="#cuenta" class="boton-icono" aria-label="Mi cuenta">👤</a>
       <!-- Botón para cerrar sesión (Fase 3) -->
       <button type="button" id="boton-salir" class="boton-salir">Salir</button>
     </div>
@@ -34,8 +35,20 @@
   <section id="porteria" class="porteria">
     <div class="tarjeta porteria-tarjeta">
       <h2>Bienvenido</h2>
-      <p class="item-detalle">Entra con tu cuenta de Google para ver tus finanzas en cualquier dispositivo.</p>
+      <p class="item-detalle">Entra para ver tus finanzas en cualquier dispositivo.</p>
       <button type="button" id="boton-entrar" class="boton">Entrar con Google</button>
+
+      <!-- Segunda puerta: correo + contraseña (para el iPhone y la app instalada) -->
+      <p class="separador">o con tu correo y contraseña</p>
+      <form id="form-entrar-correo" class="formulario">
+        <label for="correo-entrar">Correo</label>
+        <input type="email" id="correo-entrar" autocomplete="username" required>
+        <label for="clave-entrar">Contraseña</label>
+        <input type="password" id="clave-entrar" autocomplete="current-password" required>
+        <button type="submit" class="boton boton-secundario">Entrar con correo</button>
+      </form>
+      <button type="button" id="boton-olvide" class="enlace">¿Olvidaste tu contraseña?</button>
+      <p id="mensaje-porteria" class="mensaje" role="status"></p>
     </div>
   </section>
 
@@ -273,6 +286,27 @@
           <input type="checkbox" aria-label="Hecho">
         </li>
       </ul>
+    </section>
+
+    <!-- ===================== PANTALLA 7: MI CUENTA (Fase 3) ===================== -->
+    <section id="cuenta" class="pantalla">
+      <h2>Mi cuenta</h2>
+      <div class="tarjeta">
+        <p class="etiqueta">Entraste como</p>
+        <p class="item-titulo" id="correo-usuario">—</p>
+      </div>
+
+      <!-- Hacer una "copia de la llave": agregar contraseña a la MISMA cuenta -->
+      <form id="form-clave" class="tarjeta formulario">
+        <h3 id="titulo-clave">Crear contraseña para el celular</h3>
+        <p class="item-detalle">Con ella podrás entrar en el iPhone (o en la app instalada) usando tu correo, sin la ventanita de Google. Verás los mismos datos.</p>
+        <label for="clave-nueva">Nueva contraseña (mínimo 8 caracteres)</label>
+        <input type="password" id="clave-nueva" autocomplete="new-password" minlength="8" required>
+        <label for="clave-repetir">Repite la contraseña</label>
+        <input type="password" id="clave-repetir" autocomplete="new-password" minlength="8" required>
+        <button type="submit" class="boton">Guardar contraseña</button>
+        <p id="mensaje-clave" class="mensaje" role="status"></p>
+      </form>
     </section>
 
   </main>

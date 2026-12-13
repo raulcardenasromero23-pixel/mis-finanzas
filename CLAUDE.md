@@ -55,6 +55,9 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 - **Decisión (13 dic 2026):** al entrar por primera vez, la app PREGUNTA antes de subir los movimientos guardados en el navegador.
 - **Decisión (13 dic 2026):** publicar ya en **GitHub Pages** (repo público) para poder probar el inicio de sesión con Google.
   Solo se adelanta la publicación; la instalación como PWA y los recordatorios siguen en la Fase 5.
+- **Decisión (13 dic 2026):** en el iPhone la ventana de Google falla (Safari separa el almacenamiento entre sitios:
+  "missing initial state"). Solución elegida: **correo + contraseña** como segunda puerta. La contraseña se
+  agrega a la MISMA cuenta de Google desde "👤 Mi cuenta" (linkWithCredential), así los datos son los mismos.
 - Datos en Firestore: `usuarios/{uid}/movimientos/{id}`. Reglas: cada usuario solo lee/escribe su carpeta.
 > Claude actualiza esta tabla cuando yo confirmo con "ok" que una fase terminó.
 

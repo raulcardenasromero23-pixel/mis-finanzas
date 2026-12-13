@@ -10,7 +10,7 @@
     3. Cálculos: saldo, ingresos y gastos del mes
     4. Dibujo: mostrar los movimientos en pantalla
     5. Formulario: qué pasa al tocar "Guardar"
-    6. Portería: entrar y salir con Google
+    6. Portería: entrar y salir (con Google o con correo y contraseña)
     7. Mudanza: subir los movimientos que estaban guardados en este navegador
     8. Arranque
 */
@@ -22,7 +22,9 @@
    La versión (13.4.0) está fija para que la app no cambie sola de un día para otro. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut
+  getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
+  signInWithEmailAndPassword, sendPasswordResetEmail,
+  EmailAuthProvider, linkWithCredential, updatePassword
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
@@ -309,6 +311,116 @@ document.getElementById("boton-salir").addEventListener("click", function () {
 });
 
 
+/* ----- Segunda puerta: correo + contraseña -----
+   En el iPhone, la ventanita de Google no funciona (Safari separa las "notas" entre sitios).
+   Con correo y contraseña no hay ventanita: se entra directo. */
+
+// Escribe un mensaje debajo de un formulario (verde si salió bien, rojo si no)
+function mostrarMensaje(idMensaje, texto, tipo) {
+  const p = document.getElementById(idMensaje);
+  p.textContent = texto;
+  p.className = "mensaje " + tipo;
+}
+
+// Traduce los códigos de error de Firebase a español claro
+function explicarError(error) {
+  const traducciones = {
+    "auth/invalid-credential": "Correo o contraseña incorrectos.",
+    "auth/wrong-password": "Correo o contraseña incorrectos.",
+    "auth/user-not-found": "Correo o contraseña incorrectos.",
+    "auth/invalid-email": "Ese correo no tiene un formato válido.",
+    "auth/too-many-requests": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
+    "auth/network-request-failed": "No hay conexión a internet.",
+    "auth/weak-password": "La contraseña es muy débil. Usa al menos 8 caracteres.",
+    "auth/requires-recent-login": "Por seguridad, toca Salir, vuelve a entrar y repite este paso.",
+    "auth/credential-already-in-use": "Ese correo ya tiene una cuenta separada. Avísale a Claude.",
+    "auth/operation-not-allowed": "La entrada con correo no está activada en Firebase todavía."
+  };
+  return traducciones[error.code] || ("Error: " + error.message);
+}
+
+document.getElementById("form-entrar-correo").addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  const correo = document.getElementById("correo-entrar").value.trim();
+  const clave = document.getElementById("clave-entrar").value;
+  mostrarMensaje("mensaje-porteria", "Entrando…", "");
+  signInWithEmailAndPassword(auth, correo, clave)
+    .then(function () {
+      mostrarMensaje("mensaje-porteria", "", "");
+    })
+    .catch(function (error) {
+      mostrarMensaje("mensaje-porteria", explicarError(error), "error");
+    });
+});
+
+// "¿Olvidaste tu contraseña?": Firebase te manda un correo para crear una nueva
+document.getElementById("boton-olvide").addEventListener("click", function () {
+  const correo = document.getElementById("correo-entrar").value.trim();
+  if (!correo) {
+    mostrarMensaje("mensaje-porteria", "Escribe tu correo arriba y vuelve a tocar aquí.", "error");
+    return;
+  }
+  sendPasswordResetEmail(auth, correo)
+    .then(function () {
+      mostrarMensaje("mensaje-porteria", "Si ese correo tiene contraseña, te llegará un mensaje para cambiarla.", "ok");
+    })
+    .catch(function (error) {
+      mostrarMensaje("mensaje-porteria", explicarError(error), "error");
+    });
+});
+
+/* ----- Mi cuenta: hacer una "copia de la llave" -----
+   linkWithCredential agrega la contraseña a la MISMA cuenta con la que entraste con Google.
+   Es como sacar una copia de la llave de tu departamento: dos llaves, una sola puerta.
+   Por eso en el celular verás exactamente los mismos datos. */
+
+// ¿Esta cuenta ya tiene contraseña? (revisamos sus "llaves")
+function tieneContrasena(usuario) {
+  return usuario.providerData.some(function (llave) {
+    return llave.providerId === "password";
+  });
+}
+
+// Ajusta el texto de la pantalla Mi cuenta según el usuario
+function prepararPantallaCuenta(usuario) {
+  document.getElementById("correo-usuario").textContent = usuario.email;
+  document.getElementById("titulo-clave").textContent =
+    tieneContrasena(usuario) ? "Cambiar contraseña" : "Crear contraseña para el celular";
+}
+
+document.getElementById("form-clave").addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  const clave = document.getElementById("clave-nueva").value;
+  const repetida = document.getElementById("clave-repetir").value;
+
+  if (clave !== repetida) {
+    mostrarMensaje("mensaje-clave", "Las dos contraseñas no coinciden.", "error");
+    return;
+  }
+
+  const usuario = auth.currentUser;
+  let promesa;
+  if (tieneContrasena(usuario)) {
+    // Ya tenía contraseña: la cambiamos
+    promesa = updatePassword(usuario, clave);
+  } else {
+    // Primera vez: agregamos la llave de correo a la misma cuenta
+    const llave = EmailAuthProvider.credential(usuario.email, clave);
+    promesa = linkWithCredential(usuario, llave);
+  }
+
+  promesa
+    .then(function () {
+      document.getElementById("form-clave").reset();
+      prepararPantallaCuenta(auth.currentUser);
+      mostrarMensaje("mensaje-clave", "¡Listo! Ya puedes entrar en el celular con " + usuario.email + " y esta contraseña.", "ok");
+    })
+    .catch(function (error) {
+      mostrarMensaje("mensaje-clave", explicarError(error), "error");
+    });
+});
+
+
 // El portero avisa cada vez que alguien entra o sale (también al abrir la app)
 onAuthStateChanged(auth, function (usuario) {
   usuarioActual = usuario;
@@ -316,6 +428,7 @@ onAuthStateChanged(auth, function (usuario) {
   if (usuario) {
     // Entró alguien: mostramos la app y empezamos a escuchar su tanque
     document.body.dataset.estado = "dentro";
+    prepararPantallaCuenta(usuario);
     empezarAEscuchar();
     ofrecerMudanza();
   } else {

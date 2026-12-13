@@ -278,3 +278,20 @@ body[data-estado="dentro"] .menu { display: flex; }
 body[data-estado="dentro"] .encabezado-acciones { display: flex; }
 /* El "Cargando…" solo mientras se decide */
 body:not([data-estado="cargando"]) .cargando { display: none; }
+
+/* ---------- 16. FASE 3: segunda puerta (correo) y Mi cuenta ---------- */
+.separador { font-size: 0.85rem; color: var(--texto-suave); margin-top: 8px; }
+.porteria-tarjeta .formulario { text-align: left; padding: 0; }
+.boton-secundario { background: var(--superficie); color: var(--principal); border: 1px solid var(--principal); }
+.enlace {
+  background: none;
+  border: none;
+  color: var(--principal);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.mensaje { font-size: 0.9rem; min-height: 1.2em; }
+.mensaje.error { color: var(--negativo); }
+.mensaje.ok { color: var(--positivo); }
+.formulario h3 { margin-top: 0; }

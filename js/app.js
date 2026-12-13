@@ -303,8 +303,10 @@ document.getElementById("boton-entrar").addEventListener("click", function () {
   });
 });
 
-// ✏️ TU PARTE (Fase 3): haz que el botón "Salir" cierre la sesión.
-// Pista: mira cómo está hecho el botón "Entrar" justo arriba.
+// ✏️ Escrito por mí (Fase 3): el botón "Salir" cierra la sesión
+document.getElementById("boton-salir").addEventListener("click", function () {
+  signOut(auth);
+});
 
 
 // El portero avisa cada vez que alguien entra o sale (también al abrir la app)

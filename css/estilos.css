@@ -295,3 +295,88 @@ body:not([data-estado="cargando"]) .cargando { display: none; }
 .mensaje.error { color: var(--negativo); }
 .mensaje.ok { color: var(--positivo); }
 .formulario h3 { margin-top: 0; }
+
+/* ---------- 17. FASE 4: metas, patrimonio, proyección y gráficos ---------- */
+:root {
+  --serie-neutra: #8a9590;   /* gris para "lo que aportaste" */
+}
+
+/* Botones pequeños (Aportar / Retirar / Guardar cambios) */
+.boton-chico { margin-top: 0; padding: 8px 12px; font-size: 0.9rem; }
+.boton-secundario { background: var(--superficie); color: var(--principal); border: 1px solid var(--principal); }
+.enlace-peligro { color: var(--negativo); align-self: flex-start; padding: 4px 0; }
+
+/* Metas */
+#lista-metas { display: flex; flex-direction: column; }
+.barra-relleno.completa { background: var(--positivo); }
+.meta-acciones { display: flex; gap: 8px; margin-top: 12px; }
+.casilla-chica {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font-size: 1rem;
+  background: var(--superficie);
+  color: var(--texto);
+}
+.meta-editar { margin-top: 10px; font-size: 0.9rem; }
+.meta-editar summary { cursor: pointer; color: var(--texto-suave); }
+.meta-editar .formulario { margin-top: 8px; }
+.vacio .boton-chico { margin: 12px auto 8px; display: block; }
+
+/* Patrimonio */
+.subtitulo-form { margin-top: 16px; font-weight: 700; font-size: 0.9rem; }
+#patrimonio-resumen .fila-dos { margin-bottom: 12px; }
+
+/* Contenedor de gráficos */
+.contenedor-grafico {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 12px 8px 8px;
+  margin-bottom: 12px;
+}
+.contenedor-grafico .espacio-grafico { border: none; height: 140px; }
+.grafico { width: 100%; height: auto; display: block; }
+.grafico-guia { stroke: var(--borde); stroke-width: 1; }
+.grafico-cero { stroke: var(--texto-suave); stroke-width: 1; }
+.grafico-texto { fill: var(--texto-suave); font-size: 13px; font-variant-numeric: tabular-nums; }
+.grafico-linea { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.grafico-punto { stroke: var(--superficie); stroke-width: 1.5; }
+
+/* Colores de cada serie (línea y punto) */
+.grafico-linea.serie-principal { stroke: var(--principal); }
+.grafico-punto.serie-principal { fill: var(--principal); }
+.grafico-linea.serie-positiva { stroke: var(--positivo); stroke-dasharray: 5 4; stroke-width: 1.5; }
+.grafico-punto.serie-positiva { fill: var(--positivo); }
+.grafico-linea.serie-negativa { stroke: var(--negativo); stroke-dasharray: 5 4; stroke-width: 1.5; }
+.grafico-punto.serie-negativa { fill: var(--negativo); }
+.grafico-linea.serie-neutra { stroke: var(--serie-neutra); stroke-dasharray: 5 4; }
+.grafico-punto.serie-neutra { fill: var(--serie-neutra); }
+
+/* Leyenda */
+.grafico-leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 8px 0; font-size: 0.8rem; color: var(--texto-suave); }
+.grafico-leyenda-item::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.grafico-leyenda-item.serie-principal::before { background: var(--principal); }
+.grafico-leyenda-item.serie-positiva::before { background: var(--positivo); }
+.grafico-leyenda-item.serie-negativa::before { background: var(--negativo); }
+.grafico-leyenda-item.serie-neutra::before { background: var(--serie-neutra); }
+
+/* Tabla de la proyección (se desliza de lado si no entra) */
+.tabla-desplazable { overflow-x: auto; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
+.tabla { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.tabla th, .tabla td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+.tabla th:first-child, .tabla td:first-child { text-align: left; }
+.tabla th { color: var(--texto-suave); font-weight: 600; }
+.tabla tr:last-child td { border-bottom: none; font-weight: 700; }
+.nota { margin-top: 10px; }
+#detalle-proyeccion { margin-top: 4px; }

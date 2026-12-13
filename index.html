@@ -155,82 +155,56 @@
     <!-- ===================== PANTALLA 3: METAS ===================== -->
     <section id="metas" class="pantalla">
       <h2>Mis metas</h2>
+      <!-- JavaScript (js/metas.js) fabrica aquí una tarjeta por meta -->
+      <div id="lista-metas"></div>
 
-      <!-- Cada meta es una tarjeta con una barra de progreso.
-           La barra es una "caja" (barra) con otra caja adentro (barra-relleno).
-           El ancho del relleno (style="width: 40%") es el porcentaje de avance. -->
-      <div class="tarjeta meta">
-        <div class="meta-encabezado">
-          <p class="item-titulo">Fondo de emergencia</p>
-          <p class="item-detalle">40%</p>
-        </div>
-        <div class="barra"><div class="barra-relleno" style="width: 40%"></div></div>
-        <p class="item-detalle">$400.00 de $1,000.00</p>
-      </div>
-
-      <div class="tarjeta meta">
-        <div class="meta-encabezado">
-          <p class="item-titulo">Pago de ortodoncia</p>
-          <p class="item-detalle">65%</p>
-        </div>
-        <div class="barra"><div class="barra-relleno" style="width: 65%"></div></div>
-        <p class="item-detalle">$780.00 de $1,200.00</p>
-      </div>
-
-      <!-- ✏️ Tarjeta escrita por mí (Fase 1) -->
-      <div class="tarjeta meta">
-        <div class="meta-encabezado">
-          <p class="item-titulo">Seguro médico</p>
-          <p class="item-detalle">30%</p>
-        </div>
-        <div class="barra"><div class="barra-relleno" style="width: 30%"></div></div>
-        <p class="item-detalle">$90.00 de $300.00</p>
-      </div>
-
-
-      <div class="tarjeta meta">
-        <div class="meta-encabezado">
-          <p class="item-titulo">Inversión</p>
-          <p class="item-detalle">15%</p>
-        </div>
-        <div class="barra"><div class="barra-relleno" style="width: 15%"></div></div>
-        <p class="item-detalle">$300.00 de $2,000.00</p>
-      </div>
+      <h3>Nueva meta</h3>
+      <form id="form-nueva-meta" class="tarjeta formulario">
+        <label for="meta-nombre">Nombre</label>
+        <input type="text" id="meta-nombre" placeholder="Ej: Laptop para renders" required>
+        <label for="meta-objetivo">Monto objetivo (USD)</label>
+        <input type="number" id="meta-objetivo" placeholder="0.00" step="0.01" min="0">
+        <button type="submit" class="boton">Crear meta</button>
+      </form>
     </section>
 
 
     <!-- ===================== PANTALLA 4: PATRIMONIO ===================== -->
     <section id="patrimonio" class="pantalla">
       <h2>Patrimonio</h2>
-
-      <div class="tarjeta tarjeta-destacada">
-        <p class="etiqueta">Patrimonio neto (activos − pasivos)</p>
-        <p class="monto-grande">$2,525.50</p>
-      </div>
-
-      <div class="fila-dos">
-        <div class="tarjeta">
-          <h3>Activos</h3>
-          <ul class="lista-simple">
-            <li><span>Banco</span><span>$1,100.00</span></li>
-            <li><span>Efectivo</span><span>$145.50</span></li>
-            <li><span>Inversiones</span><span>$1,580.00</span></li>
-          </ul>
-          <p class="total">Total: <strong>$2,825.50</strong></p>
-        </div>
-        <div class="tarjeta">
-          <h3>Pasivos</h3>
-          <ul class="lista-simple">
-            <li><span>Tarjeta</span><span>$300.00</span></li>
-            <li><span>Préstamos</span><span>$0.00</span></li>
-          </ul>
-          <p class="total">Total: <strong>$300.00</strong></p>
-        </div>
-      </div>
+      <!-- JavaScript (js/patrimonio.js) dibuja el resumen del último mes -->
+      <div id="patrimonio-resumen"></div>
 
       <h3>Evolución mensual</h3>
-      <!-- Espacio reservado: el gráfico llega en la Fase 4 -->
-      <div class="espacio-grafico">Aquí irá el gráfico (Fase 4)</div>
+      <div id="grafico-patrimonio" class="contenedor-grafico"></div>
+
+      <h3>Registrar un mes</h3>
+      <form id="form-patrimonio" class="tarjeta formulario">
+        <label for="patrimonio-mes">Mes</label>
+        <input type="month" id="patrimonio-mes" required>
+
+        <p class="subtitulo-form positivo">Lo que tengo (activos)</p>
+        <label for="pat-banco">Banco</label>
+        <input type="number" id="pat-banco" placeholder="0.00" step="0.01" min="0">
+        <label for="pat-efectivo">Efectivo</label>
+        <input type="number" id="pat-efectivo" placeholder="0.00" step="0.01" min="0">
+        <label for="pat-inversiones">Inversiones</label>
+        <input type="number" id="pat-inversiones" placeholder="0.00" step="0.01" min="0">
+
+        <p class="subtitulo-form negativo">Lo que debo (pasivos)</p>
+        <label for="pat-tarjeta">Tarjeta de crédito</label>
+        <input type="number" id="pat-tarjeta" placeholder="0.00" step="0.01" min="0">
+        <label for="pat-prestamos">Préstamos</label>
+        <input type="number" id="pat-prestamos" placeholder="0.00" step="0.01" min="0">
+        <label for="pat-otrasDeudas">Otras deudas</label>
+        <input type="number" id="pat-otrasDeudas" placeholder="0.00" step="0.01" min="0">
+
+        <button type="submit" class="boton" id="boton-guardar-patrimonio">Guardar este mes</button>
+        <p id="mensaje-patrimonio" class="mensaje" role="status"></p>
+      </form>
+
+      <h3>Historial</h3>
+      <ul class="lista" id="historial-patrimonio"></ul>
     </section>
 
 
@@ -238,25 +212,35 @@
     <section id="proyeccion" class="pantalla">
       <h2>Proyección de inversión</h2>
 
-      <form class="tarjeta formulario">
+      <form id="form-proyeccion" class="tarjeta formulario">
+        <label for="monto-inicial">Monto inicial (USD)</label>
+        <input type="number" id="monto-inicial" placeholder="0.00" step="0.01" min="0">
+
         <label for="aporte">Aporte mensual (USD)</label>
         <input type="number" id="aporte" placeholder="50.00" step="0.01" min="0">
 
         <label for="tasa">Tasa anual a simular (%)</label>
-        <input type="number" id="tasa" placeholder="8" step="0.1" min="0">
+        <input type="number" id="tasa" placeholder="8" step="0.1">
 
         <label for="anios">Años</label>
-        <input type="number" id="anios" value="8" min="1">
+        <input type="number" id="anios" value="8" min="1" max="50">
 
-        <button type="button" class="boton">Simular</button>
+        <button type="submit" class="boton">Simular</button>
       </form>
 
       <div class="tarjeta tarjeta-destacada">
         <p class="etiqueta">Tendrías aproximadamente</p>
-        <p class="monto-grande">$ —</p>
+        <p class="monto-grande" id="resultado-proyeccion">$ —</p>
+        <p class="etiqueta" id="detalle-proyeccion"></p>
       </div>
 
-      <div class="espacio-grafico">Aquí irá el gráfico (Fase 4)</div>
+      <div id="grafico-proyeccion" class="contenedor-grafico"></div>
+
+      <h3>Año por año</h3>
+      <div class="tabla-desplazable">
+        <table id="tabla-proyeccion" class="tabla"></table>
+      </div>
+      <p class="item-detalle nota">Es una simulación con una tasa fija. Las inversiones reales suben y bajan; esto no es una promesa de rendimiento.</p>
     </section>
 
 

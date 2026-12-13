@@ -13,6 +13,9 @@
     6. Portería: entrar y salir (con Google o con correo y contraseña)
     7. Mudanza: subir los movimientos que estaban guardados en este navegador
     8. Arranque
+
+  Fase 4: metas, patrimonio y proyección viven en sus propios archivos
+  (js/metas.js, js/patrimonio.js, js/proyeccion.js) y los gráficos en js/graficos.js.
 */
 
 
@@ -31,6 +34,10 @@ import {
   collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { formatearDinero, formatearFecha, fechaDeHoy, mesActual } from "./utilidades.js";
+import { conectarMetas, desconectarMetas, prepararFormularioMetas } from "./metas.js";
+import { conectarPatrimonio, desconectarPatrimonio, prepararFormularioPatrimonio } from "./patrimonio.js";
+import { prepararProyeccion } from "./proyeccion.js";
 
 // Encendemos Firebase con la dirección de tu proyecto
 const app = initializeApp(firebaseConfig);
@@ -93,34 +100,9 @@ function mostrarErrorTanque(error) {
 }
 
 
-/* ==================== 2. HERRAMIENTAS ==================== */
-
-// Convierte un número en dinero: 1234.5 → "$1,234.50"
-const formatoDolares = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-function formatearDinero(numero) {
-  return formatoDolares.format(numero);
-}
-
-// Convierte "2026-11-27" en "27 nov"
-function formatearFecha(textoFecha) {
-  const partes = textoFecha.split("-");            // ["2026", "11", "27"]
-  const fecha = new Date(partes[0], partes[1] - 1, partes[2]); // en JS los meses van de 0 a 11
-  return fecha.toLocaleDateString("es-EC", { day: "numeric", month: "short" }).replace(".", "");
-}
-
-// Devuelve la fecha de hoy como "2026-11-30" (el formato que usa el campo de fecha)
-function fechaDeHoy() {
-  const hoy = new Date();
-  const anio = hoy.getFullYear();
-  const mes = String(hoy.getMonth() + 1).padStart(2, "0"); // 3 → "03"
-  const dia = String(hoy.getDate()).padStart(2, "0");
-  return anio + "-" + mes + "-" + dia;
-}
-
-// Devuelve el mes actual como "2026-11" (sirve para saber si un movimiento es de este mes)
-function mesActual() {
-  return fechaDeHoy().slice(0, 7); // los primeros 7 caracteres
-}
+/* ==================== 2. HERRAMIENTAS ====================
+   formatearDinero, formatearFecha, fechaDeHoy y mesActual ahora viven en
+   js/utilidades.js (la caja de herramientas compartida) y se traen con "import". */
 
 
 /* ==================== 3. CÁLCULOS ====================
@@ -430,6 +412,8 @@ onAuthStateChanged(auth, function (usuario) {
     document.body.dataset.estado = "dentro";
     prepararPantallaCuenta(usuario);
     empezarAEscuchar();
+    conectarMetas(db, usuario.uid);        // Fase 4
+    conectarPatrimonio(db, usuario.uid);   // Fase 4
     ofrecerMudanza();
   } else {
     // Nadie adentro: cerramos la llave y mostramos la portería
@@ -439,6 +423,8 @@ onAuthStateChanged(auth, function (usuario) {
       dejarDeEscuchar = null;
     }
     movimientosActuales = [];
+    desconectarMetas();
+    desconectarPatrimonio();
   }
 });
 
@@ -482,3 +468,6 @@ function ofrecerMudanza() {
 
 /* ==================== 8. ARRANQUE ==================== */
 document.getElementById("fecha").value = fechaDeHoy(); // la fecha viene puesta con hoy
+prepararFormularioMetas();
+prepararFormularioPatrimonio();
+prepararProyeccion();

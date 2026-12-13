@@ -45,11 +45,14 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 |------|------------------|-------------|--------|
 | 1. Cimientos | Planos y maqueta | HTML y CSS: las pantallas, sin funcionar todavía | ✅ Terminada |
 | 2. Estructura | Columnas y vigas | JavaScript: anotar movimientos y calcular saldos (guardado local en el navegador) | ✅ Terminada |
-| 3. Instalaciones | Agua y electricidad | Base de datos en la nube para sincronizar celular y compu. **Antes de elegir, Claude explica las opciones gratuitas y yo decido.** | 🚧 En curso |
-| 4. Acabados | Pintura y mobiliario | Metas, patrimonio y proyección con gráficos | ⏳ Pendiente |
+| 3. Instalaciones | Agua y electricidad | Base de datos en la nube para sincronizar celular y compu. **Antes de elegir, Claude explica las opciones gratuitas y yo decido.** | ✅ Terminada |
+| 4. Acabados | Pintura y mobiliario | Metas, patrimonio y proyección con gráficos | 🚧 En curso |
 | 5. Entrega | Entrega de llaves | Publicarla gratis, instalarla como PWA y agregar recordatorios | ⏳ Pendiente |
 
-**Fase actual:** 3 — Instalaciones (en curso).
+**Fase actual:** 4 — Acabados (en curso).
+
+### Decisiones de la Fase 3
+- Sincronización probada y funcionando en celular (iPhone) y compu (13 dic 2026).
 - **Decisión (30 nov 2026):** base de datos en la nube = **Firebase** (Firestore + inicio de sesión con Google), plan gratuito Spark.
   Motivos: funciona sin internet, no se pausa por inactividad, guarda los datos con la misma forma que los movimientos de la Fase 2.
 - **Decisión (13 dic 2026):** al entrar por primera vez, la app PREGUNTA antes de subir los movimientos guardados en el navegador.
@@ -60,6 +63,29 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
   agrega a la MISMA cuenta de Google desde "👤 Mi cuenta" (linkWithCredential), así los datos son los mismos.
 - Datos en Firestore: `usuarios/{uid}/movimientos/{id}`. Reglas: cada usuario solo lee/escribe su carpeta.
 > Claude actualiza esta tabla cuando yo confirmo con "ok" que una fase terminó.
+
+### Decisiones de la Fase 4 (tomadas por Claude, 13 dic 2026)
+- **Gráficos sin librerías externas:** se dibujan con SVG propio (`js/graficos.js`). Así no se conecta ningún servicio nuevo.
+- **Código dividido en archivos** por tema (metas, patrimonio, proyección, gráficos, utilidades) para que `app.js` no crezca sin control.
+- **Metas** en Firestore `usuarios/{uid}/metas/{id}` = { id, nombre, objetivo, ahorrado, orden }.
+  - No se crean solas: la pantalla vacía ofrece el botón "Crear mis 4 metas" (objetivo en $0 para que yo lo defina).
+  - Aportar/Retirar usa `increment()` (suma en el servidor: no se pierde nada si uso dos dispositivos a la vez). No se puede retirar más de lo ahorrado.
+  - Los aportes a metas NO crean movimientos automáticamente (son "apartados", no gastos). Se puede cambiar más adelante.
+  - Se puede pasar del 100%: la barra se llena en verde y dice "¡Meta cumplida!".
+- **Patrimonio** en `usuarios/{uid}/patrimonio/{AAAA-MM}` = { mes, banco, efectivo, inversiones, tarjeta, prestamos, otrasDeudas }.
+  - Un registro por mes (el id es el mes: guardar dos veces el mismo mes lo actualiza).
+  - El gráfico muestra neto, activos y pasivos desde que hay 2 meses. Muestra el cambio vs el mes anterior.
+- **Proyección:** interés compuesto mensual con tasa mensual equivalente: (1 + tasa anual)^(1/12) − 1, aporte al final de cada mes.
+  - Se agregó "Monto inicial". Años entre 1 y 50 (por defecto 8). Tabla año por año + gráfico de valor vs lo aportado.
+  - No se guarda en la nube; los últimos números se recuerdan en el navegador.
+- Las reglas de Firestore ya cubren `metas` y `patrimonio` (regla `usuarios/{uid}/{documento=**}`): no hubo que cambiar nada en Firebase.
+- Probado con un Firebase simulado en memoria (la sesión de Claude no llega a los servidores de Google).
+
+### 🚀 Modo de trabajo desde la Fase 4 (pedido mío, 13 dic 2026)
+- **Sin modo enseñanza:** Claude construye por su cuenta, sin esperar mis respuestas ni dejarme partes para escribir.
+- Toma decisiones razonables y las **anota** en "Decisiones de la Fase N".
+- Solo me pregunta lo urgente: credenciales, gastar dinero, borrar datos, o pasos que solo yo puedo hacer en mis cuentas.
+- Este modo reemplaza a "Cómo enseñar" y "Cómo avanzar" mientras siga vigente. Las reglas de privacidad siguen igual.
 
 ---
 
@@ -106,12 +132,17 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 mis-finanzas/
 ├── README.md         ← la placa de la obra: nombre y descripción del proyecto
 ├── CLAUDE.md         ← este plano maestro
-├── index.html        ← la estructura: muros y ambientes (las 6 pantallas)
+├── index.html        ← la estructura: muros y ambientes (portería + 7 pantallas)
 ├── css/
 │   └── estilos.css   ← el cuadro de acabados: colores, tamaños, espacios
 └── js/
-    ├── app.js              ← las instalaciones: portería, tanque, cálculos y dibujo
-    └── firebase-config.js  ← la dirección del tanque en Firebase (no es secreta)
+    ├── app.js              ← el tablero principal: portería, movimientos y arranque
+    ├── firebase-config.js  ← la dirección del tanque en Firebase (no es secreta)
+    ├── utilidades.js       ← la caja de herramientas: dinero, fechas, mensajes
+    ├── graficos.js         ← el dibujante: gráficos de líneas en SVG
+    ├── metas.js            ← metas de ahorro con barra de progreso
+    ├── patrimonio.js       ← balance mensual (activos − pasivos) y su gráfico
+    └── proyeccion.js       ← simulador de inversión a N años
 ```
 
 ---
@@ -137,3 +168,14 @@ mis-finanzas/
 6. `return` entrega el resultado y termina la función: lo que va después no se ejecuta.
 7. JavaScript solo entiende instrucciones exactas, como un plano necesita cotas.
 - Mi parte: la función `calcularGastosDelMes` (lo logré en el 2do intento, con 2 pistas).
+
+### Fase 3 — Instalaciones (Firebase)
+1. Una base de datos en la nube es un tanque elevado común: el celular y la compu se conectan al mismo.
+2. `import` trae piezas de otros archivos o servidores (las "tuberías" de Firebase desde gstatic.com).
+3. La portería (Authentication) dice quién eres; las reglas de Firestore dicen qué puertas abres. El `firebaseConfig` es solo la dirección: no es secreto.
+4. `onSnapshot` es un sensor de nivel: Firebase avisa solo cuando algo cambia, aunque sea en otro dispositivo.
+5. Firestore guarda una copia local: la app funciona sin señal y sube los cambios después.
+6. Publicar en GitHub Pages da una dirección `https://`; el navegador guarda copias viejas (recarga forzada: Ctrl+Shift+R).
+7. Safari separa el almacenamiento entre sitios y rompe la ventanita de Google → se agregó una segunda llave (correo + contraseña) a la misma cuenta.
+8. Los nombres en código deben ser exactos, letra por letra (`signOut`, no `signoffWithPopup`).
+- Mi parte: el botón "Salir" (lo logré en el 3er intento, con 3 pistas).

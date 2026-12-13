@@ -36,6 +36,8 @@ body {
   line-height: 1.5;
   padding-bottom: 80px; /* espacio para que el menú inferior no tape contenido */
 }
+/* Los botones y casillas no heredan la letra por defecto: se la pedimos */
+button, input, select { font-family: inherit; }
 
 /* ---------- 3. ENCABEZADO ---------- */
 .encabezado {
@@ -248,3 +250,31 @@ body:not(:has(.pantalla:target)) #inicio { display: block; }
   border: 2px dashed var(--borde);
   border-radius: var(--radio);
 }
+
+/* ---------- 15. FASE 3: portería y estados de la app ----------
+   El <body> tiene data-estado="cargando" | "fuera" | "dentro".
+   Según el estado, mostramos u ocultamos partes de la casa. */
+.encabezado-acciones { display: flex; align-items: center; gap: 12px; }
+.boton-salir {
+  background: transparent;
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.porteria { max-width: 420px; margin: 48px auto; padding: 0 16px; }
+.porteria-tarjeta { display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.cargando { text-align: center; color: var(--texto-suave); margin-top: 48px; }
+
+/* Por defecto (cargando): ni portería ni app */
+.porteria, main, .menu, .encabezado-acciones { display: none; }
+/* Sin sesión: solo la portería */
+body[data-estado="fuera"] .porteria { display: block; }
+/* Con sesión: la app completa */
+body[data-estado="dentro"] main { display: block; }
+body[data-estado="dentro"] .menu { display: flex; }
+body[data-estado="dentro"] .encabezado-acciones { display: flex; }
+/* El "Cargando…" solo mientras se decide */
+body:not([data-estado="cargando"]) .cargando { display: none; }

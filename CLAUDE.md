@@ -52,6 +52,10 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 **Fase actual:** 3 — Instalaciones (en curso).
 - **Decisión (30 nov 2026):** base de datos en la nube = **Firebase** (Firestore + inicio de sesión con Google), plan gratuito Spark.
   Motivos: funciona sin internet, no se pausa por inactividad, guarda los datos con la misma forma que los movimientos de la Fase 2.
+- **Decisión (13 dic 2026):** al entrar por primera vez, la app PREGUNTA antes de subir los movimientos guardados en el navegador.
+- **Decisión (13 dic 2026):** publicar ya en **GitHub Pages** (repo público) para poder probar el inicio de sesión con Google.
+  Solo se adelanta la publicación; la instalación como PWA y los recordatorios siguen en la Fase 5.
+- Datos en Firestore: `usuarios/{uid}/movimientos/{id}`. Reglas: cada usuario solo lee/escribe su carpeta.
 > Claude actualiza esta tabla cuando yo confirmo con "ok" que una fase terminó.
 
 ---
@@ -103,7 +107,8 @@ mis-finanzas/
 ├── css/
 │   └── estilos.css   ← el cuadro de acabados: colores, tamaños, espacios
 └── js/
-    └── app.js        ← las instalaciones: guarda, calcula y dibuja los movimientos
+    ├── app.js              ← las instalaciones: portería, tanque, cálculos y dibujo
+    └── firebase-config.js  ← la dirección del tanque en Firebase (no es secreta)
 ```
 
 ---

@@ -4,37 +4,90 @@
   recibe lo que escribes, hace cálculos, guarda y vuelve a dibujar las pantallas.
 
   Orden del archivo (como las etapas de una obra):
-    1. Bodega: guardar y leer los movimientos
+    0. Conexión con Firebase (Fase 3): las tuberías hacia el tanque en la nube
+    1. Tanque: guardar, borrar y escuchar los movimientos
     2. Herramientas: formatear dinero y fechas
     3. Cálculos: saldo, ingresos y gastos del mes
     4. Dibujo: mostrar los movimientos en pantalla
     5. Formulario: qué pasa al tocar "Guardar"
-    6. Arranque: lo que se hace al abrir la app
+    6. Portería: entrar y salir con Google
+    7. Mudanza: subir los movimientos que estaban guardados en este navegador
+    8. Arranque
 */
 
 
-/* ==================== 1. BODEGA (guardado local) ====================
-   localStorage es una pequeña bodega DENTRO de tu navegador.
-   Lo que guardas ahí sigue ahí aunque cierres la página.
-   No sale a internet: solo existe en este navegador de este dispositivo. */
+/* ==================== 0. CONEXIÓN CON FIREBASE ====================
+   "import" trae piezas de otro archivo. Las tres primeras vienen de los servidores
+   de Google (gstatic.com): son las tuberías oficiales de Firebase.
+   La versión (13.4.0) está fija para que la app no cambie sola de un día para otro. */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
 
-// El nombre de la "estantería" donde guardamos los movimientos
-const CLAVE_BODEGA = "mis-finanzas-movimientos";
+// Encendemos Firebase con la dirección de tu proyecto
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);   // la portería
 
-// Lee los movimientos guardados. Si no hay nada, devuelve una lista vacía [].
-function leerMovimientos() {
-  const texto = localStorage.getItem(CLAVE_BODEGA);
-  if (texto === null) {
-    return [];
-  }
-  // La bodega solo guarda TEXTO. JSON.parse convierte ese texto de vuelta en una lista.
-  return JSON.parse(texto);
+// El tanque. persistentLocalCache = guarda una copia en el dispositivo,
+// así la app funciona SIN internet y sube los cambios cuando vuelve la señal.
+const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+});
+
+
+/* ==================== 1. TANQUE (Firestore) ====================
+   Cada movimiento se guarda como una "ficha" en:
+     usuarios / {tu id} / movimientos / {id del movimiento}
+   Las reglas de seguridad que publicaste solo te dejan abrir TU carpeta. */
+
+let usuarioActual = null;        // quién entró (null = nadie)
+let movimientosActuales = [];    // copia en memoria de lo que hay en el tanque
+let dejarDeEscuchar = null;      // para "cerrar la llave" al salir
+
+// La "carpeta" de movimientos del usuario que entró
+function carpetaMovimientos() {
+  return collection(db, "usuarios", usuarioActual.uid, "movimientos");
 }
 
-// Guarda la lista completa de movimientos.
-function guardarMovimientos(movimientos) {
-  // JSON.stringify convierte la lista en texto para poder guardarla.
-  localStorage.setItem(CLAVE_BODEGA, JSON.stringify(movimientos));
+// Devuelve los movimientos (una copia, para no desordenar la original)
+function leerMovimientos() {
+  return movimientosActuales.slice();
+}
+
+// Guarda UN movimiento en el tanque
+function guardarMovimiento(mov) {
+  // doc(carpeta, id) = "la ficha con este número dentro de la carpeta"
+  setDoc(doc(carpetaMovimientos(), String(mov.id)), mov).catch(mostrarErrorTanque);
+  // No esperamos la respuesta del servidor: Firebase lo muestra al instante
+  // y lo sube por detrás (o cuando vuelva la señal).
+}
+
+// Borra UN movimiento del tanque
+function borrarDelTanque(id) {
+  deleteDoc(doc(carpetaMovimientos(), String(id))).catch(mostrarErrorTanque);
+}
+
+// "Escuchar" el tanque: cada vez que algo cambia (aquí o en otro dispositivo),
+// Firebase nos avisa y volvemos a dibujar las pantallas.
+function empezarAEscuchar() {
+  dejarDeEscuchar = onSnapshot(carpetaMovimientos(), function (foto) {
+    // "foto" es una fotografía del contenido actual de la carpeta
+    movimientosActuales = foto.docs.map(function (ficha) {
+      return ficha.data();
+    });
+    actualizarPantallas();
+  }, mostrarErrorTanque);
+}
+
+function mostrarErrorTanque(error) {
+  console.error(error);
+  alert("No se pudo conectar con el tanque de datos: " + error.message);
 }
 
 
@@ -177,7 +230,7 @@ function dibujarLista(idLista, movimientos, conBotonBorrar) {
 }
 
 // Vuelve a dibujar TODO lo que depende de los movimientos.
-// Se llama al abrir la app y cada vez que algo cambia.
+// Se llama cada vez que el tanque avisa que algo cambió.
 function actualizarPantallas() {
   const movimientos = leerMovimientos();
 
@@ -200,18 +253,13 @@ function actualizarPantallas() {
   dibujarLista("lista-historial", movimientos, true);
 }
 
-// Borra un movimiento por su id
+// Borra un movimiento (pregunta antes)
 function borrarMovimiento(id) {
   if (!confirm("¿Borrar este movimiento?")) {
     return;
   }
-  const movimientos = leerMovimientos();
-  // filter = "quédate solo con los que NO tengan ese id"
-  const restantes = movimientos.filter(function (mov) {
-    return mov.id !== id;
-  });
-  guardarMovimientos(restantes);
-  actualizarPantallas();
+  borrarDelTanque(id);
+  // No hace falta redibujar aquí: el tanque avisa del cambio y se redibuja solo.
 }
 
 
@@ -234,20 +282,88 @@ formulario.addEventListener("submit", function (evento) {
     nota: document.getElementById("nota").value.trim()
   };
 
-  // Lo agregamos a la lista guardada
-  const movimientos = leerMovimientos();
-  movimientos.push(nuevo);
-  guardarMovimientos(movimientos);
+  guardarMovimiento(nuevo);
 
   // Limpiamos el formulario para el siguiente (pero dejamos la fecha de hoy)
   document.getElementById("monto").value = "";
   document.getElementById("nota").value = "";
   document.getElementById("fecha").value = fechaDeHoy();
-
-  actualizarPantallas();
 });
 
 
-/* ==================== 6. ARRANQUE ==================== */
+/* ==================== 6. PORTERÍA (entrar y salir) ==================== */
+
+// Botón "Entrar con Google": abre la ventanita de Google para elegir tu cuenta
+document.getElementById("boton-entrar").addEventListener("click", function () {
+  signInWithPopup(auth, new GoogleAuthProvider()).catch(function (error) {
+    // Si cierras la ventanita sin elegir cuenta, no es un error grave
+    if (error.code !== "auth/popup-closed-by-user") {
+      alert("No se pudo entrar: " + error.message);
+    }
+  });
+});
+
+// ✏️ TU PARTE (Fase 3): haz que el botón "Salir" cierre la sesión.
+// Pista: mira cómo está hecho el botón "Entrar" justo arriba.
+
+
+// El portero avisa cada vez que alguien entra o sale (también al abrir la app)
+onAuthStateChanged(auth, function (usuario) {
+  usuarioActual = usuario;
+
+  if (usuario) {
+    // Entró alguien: mostramos la app y empezamos a escuchar su tanque
+    document.body.dataset.estado = "dentro";
+    empezarAEscuchar();
+    ofrecerMudanza();
+  } else {
+    // Nadie adentro: cerramos la llave y mostramos la portería
+    document.body.dataset.estado = "fuera";
+    if (dejarDeEscuchar) {
+      dejarDeEscuchar();
+      dejarDeEscuchar = null;
+    }
+    movimientosActuales = [];
+  }
+});
+
+
+/* ==================== 7. MUDANZA (de la bodega local al tanque) ====================
+   En la Fase 2 los movimientos se guardaban en este navegador (localStorage).
+   La primera vez que entras, la app te PREGUNTA si quieres subirlos a la nube. */
+
+const CLAVE_BODEGA_ANTIGUA = "mis-finanzas-movimientos";
+const CLAVE_MUDANZA_RESPONDIDA = "mis-finanzas-mudanza-respondida";
+
+function ofrecerMudanza() {
+  // Si ya respondiste antes en este navegador, no volvemos a preguntar
+  if (localStorage.getItem(CLAVE_MUDANZA_RESPONDIDA)) {
+    return;
+  }
+  const texto = localStorage.getItem(CLAVE_BODEGA_ANTIGUA);
+  const antiguos = texto ? JSON.parse(texto) : [];
+  if (antiguos.length === 0) {
+    return;
+  }
+
+  const acepta = confirm(
+    "En este dispositivo hay " + antiguos.length + " movimientos guardados de antes.\n" +
+    "¿Quieres subirlos a la nube para verlos también en tus otros dispositivos?"
+  );
+  localStorage.setItem(CLAVE_MUDANZA_RESPONDIDA, "si");
+
+  if (acepta) {
+    // writeBatch = un "lote": sube todos juntos, o ninguno si algo falla
+    const lote = writeBatch(db);
+    for (const mov of antiguos) {
+      lote.set(doc(carpetaMovimientos(), String(mov.id)), mov);
+    }
+    lote.commit().then(function () {
+      localStorage.removeItem(CLAVE_BODEGA_ANTIGUA); // ya están en la nube
+    }).catch(mostrarErrorTanque);
+  }
+}
+
+
+/* ==================== 8. ARRANQUE ==================== */
 document.getElementById("fecha").value = fechaDeHoy(); // la fecha viene puesta con hoy
-actualizarPantallas();

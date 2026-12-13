@@ -15,14 +15,32 @@
   <!-- Conectamos la hoja de acabados (CSS) -->
   <link rel="stylesheet" href="css/estilos.css">
 </head>
-<body>
+<!-- data-estado dice en qué situación está la app: "cargando", "fuera" (sin sesión) o "dentro" -->
+<body data-estado="cargando">
 
   <!-- ===================== ENCABEZADO (la fachada) ===================== -->
   <header class="encabezado">
     <h1>Mis Finanzas</h1>
     <!-- Enlace a la pantalla de recordatorios (el # apunta al id de una sección) -->
-    <a href="#recordatorios" class="boton-icono" aria-label="Recordatorios">🔔</a>
+    <div class="encabezado-acciones">
+      <a href="#recordatorios" class="boton-icono" aria-label="Recordatorios">🔔</a>
+      <!-- Botón para cerrar sesión (Fase 3) -->
+      <button type="button" id="boton-salir" class="boton-salir">Salir</button>
+    </div>
   </header>
+
+  <!-- ===================== PORTERÍA (Fase 3) ===================== -->
+  <!-- Lo primero que ves si no has iniciado sesión. Como la garita de un edificio. -->
+  <section id="porteria" class="porteria">
+    <div class="tarjeta porteria-tarjeta">
+      <h2>Bienvenido</h2>
+      <p class="item-detalle">Entra con tu cuenta de Google para ver tus finanzas en cualquier dispositivo.</p>
+      <button type="button" id="boton-entrar" class="boton">Entrar con Google</button>
+    </div>
+  </section>
+
+  <!-- Mensaje mientras el portero revisa si ya habías entrado antes -->
+  <p class="cargando">Cargando…</p>
 
   <main>
 
@@ -270,7 +288,8 @@
   </nav>
 
   <!-- Conectamos las "instalaciones de movimiento": el JavaScript.
-       Va al final para que cuando se ejecute, todos los muros (HTML) ya estén construidos. -->
-  <script src="js/app.js"></script>
+       Va al final para que cuando se ejecute, todos los muros (HTML) ya estén construidos.
+       type="module" permite usar "import" para traer las piezas de Firebase. -->
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

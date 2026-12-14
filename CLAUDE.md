@@ -47,9 +47,9 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 | 2. Estructura | Columnas y vigas | JavaScript: anotar movimientos y calcular saldos (guardado local en el navegador) | ✅ Terminada |
 | 3. Instalaciones | Agua y electricidad | Base de datos en la nube para sincronizar celular y compu. **Antes de elegir, Claude explica las opciones gratuitas y yo decido.** | ✅ Terminada |
 | 4. Acabados | Pintura y mobiliario | Metas, patrimonio y proyección con gráficos | ✅ Terminada |
-| 5. Entrega | Entrega de llaves | Publicarla gratis, instalarla como PWA y agregar recordatorios | 🚧 En curso |
+| 5. Entrega | Entrega de llaves | Publicarla gratis, instalarla como PWA y agregar recordatorios | ✅ Terminada |
 
-**Fase actual:** 5 — Entrega (en curso).
+**Fase actual:** ✅ Las 5 fases terminadas (14 dic 2026). La app está en uso; desde aquí solo mejoras y arreglos.
 
 ### Decisiones de la Fase 3
 - Sincronización probada y funcionando en celular (iPhone) y compu (13 dic 2026).
@@ -98,6 +98,8 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
   Gratis, sin servicios nuevos, y el aviso lo da el calendario del celular. Si se edita un recordatorio, hay que volver a agregarlo.
 - Las reglas de Firestore ya cubren `recordatorios`: no hubo que cambiar nada en Firebase.
 - Probado con el Firebase simulado: estados, numerito, casilla, edición, día 31, archivo .ics y service worker activo (14 archivos guardados).
+
+- Probado por mí: instalada en el iPhone desde Safari y funcionando (14 dic 2026).
 
 ### 🚀 Modo de trabajo desde la Fase 4 (pedido mío, 13 dic 2026)
 - **Sin modo enseñanza:** Claude construye por su cuenta, sin esperar mis respuestas ni dejarme partes para escribir.
@@ -201,3 +203,18 @@ mis-finanzas/
 7. Safari separa el almacenamiento entre sitios y rompe la ventanita de Google → se agregó una segunda llave (correo + contraseña) a la misma cuenta.
 8. Los nombres en código deben ser exactos, letra por letra (`signOut`, no `signoffWithPopup`).
 - Mi parte: el botón "Salir" (lo logré en el 3er intento, con 3 pistas).
+
+### Fase 4 — Acabados (metas, patrimonio, proyección)
+1. El código se separa en archivos por tema, como los planos por especialidad (estructural, eléctrico, sanitario).
+2. Un gráfico SVG es un dibujo con coordenadas, como un plano a escala: se calcula dónde va cada punto.
+3. `increment()` suma en el servidor: dos dispositivos aportando a la vez no se pisan.
+4. El interés compuesto mensual usa la tasa equivalente (1 + tasa anual)^(1/12) − 1.
+- Construida por Claude sin modo enseñanza (pedido mío).
+
+### Fase 5 — Entrega (PWA y recordatorios)
+1. El `manifest` es la ficha técnica de la app: nombre, ícono y colores para instalarla.
+2. El service worker es un bodeguero en la puerta: trae lo nuevo de internet y, sin señal, entrega la copia guardada.
+3. En el iPhone, la app instalada tiene su propia sesión, aparte de Safari: hay que entrar una vez dentro de ella.
+4. Las notificaciones push necesitan un servidor de pago; un archivo `.ics` deja que el calendario del celular haga los avisos gratis.
+5. Un recordatorio mensual no se borra: guarda el último mes en que se hizo y vuelve a "pendiente" solo.
+- Construida por Claude sin modo enseñanza. Instalada y probada por mí en el iPhone.

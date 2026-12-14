@@ -38,6 +38,7 @@ import { formatearDinero, formatearFecha, fechaDeHoy, mesActual } from "./utilid
 import { conectarMetas, desconectarMetas, prepararFormularioMetas } from "./metas.js";
 import { conectarPatrimonio, desconectarPatrimonio, prepararFormularioPatrimonio } from "./patrimonio.js";
 import { prepararProyeccion } from "./proyeccion.js";
+import { conectarRecordatorios, desconectarRecordatorios, prepararRecordatorios } from "./recordatorios.js";
 
 // Encendemos Firebase con la dirección de tu proyecto
 const app = initializeApp(firebaseConfig);
@@ -414,6 +415,7 @@ onAuthStateChanged(auth, function (usuario) {
     empezarAEscuchar();
     conectarMetas(db, usuario.uid);        // Fase 4
     conectarPatrimonio(db, usuario.uid);   // Fase 4
+    conectarRecordatorios(db, usuario.uid); // Fase 5
     ofrecerMudanza();
   } else {
     // Nadie adentro: cerramos la llave y mostramos la portería
@@ -425,6 +427,7 @@ onAuthStateChanged(auth, function (usuario) {
     movimientosActuales = [];
     desconectarMetas();
     desconectarPatrimonio();
+    desconectarRecordatorios();
   }
 });
 
@@ -471,3 +474,13 @@ document.getElementById("fecha").value = fechaDeHoy(); // la fecha viene puesta 
 prepararFormularioMetas();
 prepararFormularioPatrimonio();
 prepararProyeccion();
+prepararRecordatorios();
+
+/* ==================== 9. INSTALACIÓN COMO APP (Fase 5) ====================
+   Registramos al "guardián de la bodega" (sw.js). Gracias a él la app se puede
+   instalar en el celular y abre aunque no haya señal. */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(function (error) {
+    console.warn("No se pudo registrar el service worker:", error);
+  });
+}

@@ -46,10 +46,10 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 | 1. Cimientos | Planos y maqueta | HTML y CSS: las pantallas, sin funcionar todavía | ✅ Terminada |
 | 2. Estructura | Columnas y vigas | JavaScript: anotar movimientos y calcular saldos (guardado local en el navegador) | ✅ Terminada |
 | 3. Instalaciones | Agua y electricidad | Base de datos en la nube para sincronizar celular y compu. **Antes de elegir, Claude explica las opciones gratuitas y yo decido.** | ✅ Terminada |
-| 4. Acabados | Pintura y mobiliario | Metas, patrimonio y proyección con gráficos | 🚧 En curso |
-| 5. Entrega | Entrega de llaves | Publicarla gratis, instalarla como PWA y agregar recordatorios | ⏳ Pendiente |
+| 4. Acabados | Pintura y mobiliario | Metas, patrimonio y proyección con gráficos | ✅ Terminada |
+| 5. Entrega | Entrega de llaves | Publicarla gratis, instalarla como PWA y agregar recordatorios | 🚧 En curso |
 
-**Fase actual:** 4 — Acabados (en curso).
+**Fase actual:** 5 — Entrega (en curso).
 
 ### Decisiones de la Fase 3
 - Sincronización probada y funcionando en celular (iPhone) y compu (13 dic 2026).
@@ -80,6 +80,24 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
   - No se guarda en la nube; los últimos números se recuerdan en el navegador.
 - Las reglas de Firestore ya cubren `metas` y `patrimonio` (regla `usuarios/{uid}/{documento=**}`): no hubo que cambiar nada en Firebase.
 - Probado con un Firebase simulado en memoria (la sesión de Claude no llega a los servidores de Google).
+
+### Decisiones de la Fase 5 (tomadas por Claude, 14 dic 2026)
+- **PWA:** `manifest.webmanifest` (nombre "Mis Finanzas", ícono verde con "$", pantalla completa) + `sw.js` (service worker).
+  - Archivos de la app: **primero internet, si no hay señal la copia guardada** → nunca se queda pegada una versión vieja.
+  - Piezas de Firebase (gstatic, versión fija 13.4.0): se guardan en la bodega y se entregan desde ahí. Los datos no pasan por el service worker.
+  - Si se agrega un archivo JS nuevo, sumarlo a la lista `ARCHIVOS_APP` de `sw.js` y subir la versión de `BODEGA`.
+- **iPhone:** la app instalada guarda su sesión aparte de Safari → hay que entrar UNA vez dentro de la app con correo + contraseña.
+- **Recordatorios** en Firestore `usuarios/{uid}/recordatorios/{id}` = { id, titulo, dia (1–31), monto (0 = sin monto), ultimoHecho ("AAAA-MM" o null), orden }.
+  - Se repiten cada mes: marcar la casilla guarda el mes actual; al cambiar de mes vuelven a "pendiente" solos.
+  - Día 29–31 en meses más cortos → se usa el último día del mes.
+  - Estados: hecho / toca hoy / toca mañana / faltan N días (amarillo si faltan ≤ 3) / atrasado N días (rojo).
+  - 🔔 muestra un numerito rojo con los atrasados + los que tocan en ≤ 3 días. Inicio muestra el más urgente.
+  - No se crean solos: botón "Crear los sugeridos" (Transferir a inversión día 1, Pagar tarjeta día 15, Cuota de ortodoncia día 20, sin montos).
+- **Avisos:** las notificaciones push reales necesitan un servidor (Cloud Functions = plan Blaze de pago) y en iPhone son poco confiables.
+  En su lugar: botón **"📅 Agregar a mi calendario"** que descarga un archivo `.ics` con repetición mensual y alarma a las 9:00.
+  Gratis, sin servicios nuevos, y el aviso lo da el calendario del celular. Si se edita un recordatorio, hay que volver a agregarlo.
+- Las reglas de Firestore ya cubren `recordatorios`: no hubo que cambiar nada en Firebase.
+- Probado con el Firebase simulado: estados, numerito, casilla, edición, día 31, archivo .ics y service worker activo (14 archivos guardados).
 
 ### 🚀 Modo de trabajo desde la Fase 4 (pedido mío, 13 dic 2026)
 - **Sin modo enseñanza:** Claude construye por su cuenta, sin esperar mis respuestas ni dejarme partes para escribir.
@@ -133,6 +151,9 @@ mis-finanzas/
 ├── README.md         ← la placa de la obra: nombre y descripción del proyecto
 ├── CLAUDE.md         ← este plano maestro
 ├── index.html        ← la estructura: muros y ambientes (portería + 7 pantallas)
+├── manifest.webmanifest ← la ficha técnica para instalarla como app (nombre, ícono, colores)
+├── sw.js             ← el guardián de la bodega: permite instalarla y abrirla sin señal
+├── iconos/           ← íconos de la app (192, 512, maskable y el del iPhone)
 ├── css/
 │   └── estilos.css   ← el cuadro de acabados: colores, tamaños, espacios
 └── js/
@@ -142,7 +163,8 @@ mis-finanzas/
     ├── graficos.js         ← el dibujante: gráficos de líneas en SVG
     ├── metas.js            ← metas de ahorro con barra de progreso
     ├── patrimonio.js       ← balance mensual (activos − pasivos) y su gráfico
-    └── proyeccion.js       ← simulador de inversión a N años
+    ├── proyeccion.js       ← simulador de inversión a N años
+    └── recordatorios.js    ← pagos y transferencias del mes + archivo de calendario
 ```
 
 ---

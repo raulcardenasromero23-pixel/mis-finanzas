@@ -10,8 +10,18 @@
   <!-- La cabecera es como el cajetín del plano: datos técnicos que no se ven en la obra -->
   <meta charset="UTF-8">
   <!-- Le dice al celular: "usa el ancho real de la pantalla, no hagas zoom raro" -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Mis Finanzas</title>
+  <!-- Fase 5: la "ficha técnica" para instalarla como app (nombre, ícono, colores) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1f6f5c">
+  <link rel="icon" href="iconos/icono-192.png" type="image/png">
+  <!-- Para el iPhone: ícono de la pantalla de inicio y abrir sin barras de Safari -->
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Finanzas">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <!-- Conectamos la hoja de acabados (CSS) -->
   <link rel="stylesheet" href="css/estilos.css">
 </head>
@@ -23,7 +33,7 @@
     <h1>Mis Finanzas</h1>
     <!-- Enlace a la pantalla de recordatorios (el # apunta al id de una sección) -->
     <div class="encabezado-acciones">
-      <a href="#recordatorios" class="boton-icono" aria-label="Recordatorios">🔔</a>
+      <a href="#recordatorios" class="boton-icono campanita" aria-label="Recordatorios">🔔<span id="globo-recordatorios" class="globo" hidden>0</span></a>
       <a href="#cuenta" class="boton-icono" aria-label="Mi cuenta">👤</a>
       <!-- Botón para cerrar sesión (Fase 3) -->
       <button type="button" id="boton-salir" class="boton-salir">Salir</button>
@@ -86,10 +96,8 @@
       <ul class="lista" id="lista-ultimos"></ul>
 
       <h3>Próximo recordatorio</h3>
-      <div class="tarjeta aviso">
-        <p class="item-titulo">Transferir a inversión</p>
-        <p class="item-detalle">1 dic · $50.00</p>
-      </div>
+      <!-- JavaScript (js/recordatorios.js) llena esta tarjeta con el más urgente -->
+      <div class="tarjeta" id="proximo-recordatorio"></div>
     </section>
 
 
@@ -244,32 +252,26 @@
     </section>
 
 
-    <!-- ===================== PANTALLA 6: RECORDATORIOS ===================== -->
+    <!-- ===================== PANTALLA 6: RECORDATORIOS (Fase 5) ===================== -->
+    <!-- Marca la casilla cuando ya lo hiciste: el mes siguiente vuelve a quedar pendiente solo -->
     <section id="recordatorios" class="pantalla">
       <h2>Recordatorios</h2>
-      <ul class="lista">
-        <li class="item">
-          <div>
-            <p class="item-titulo">Transferir a inversión</p>
-            <p class="item-detalle">Cada día 1 · $50.00</p>
-          </div>
-          <input type="checkbox" aria-label="Hecho">
-        </li>
-        <li class="item">
-          <div>
-            <p class="item-titulo">Pagar tarjeta de crédito</p>
-            <p class="item-detalle">Cada día 15</p>
-          </div>
-          <input type="checkbox" aria-label="Hecho">
-        </li>
-        <li class="item">
-          <div>
-            <p class="item-titulo">Cuota de ortodoncia</p>
-            <p class="item-detalle">Cada día 20 · $60.00</p>
-          </div>
-          <input type="checkbox" aria-label="Hecho">
-        </li>
-      </ul>
+      <ul class="lista-recordatorios" id="lista-recordatorios"></ul>
+
+      <button type="button" id="boton-calendario-todos" class="boton boton-secundario" hidden>📅 Agregar todos a mi calendario</button>
+      <p class="item-detalle nota">El calendario de tu celular te avisará cada mes a las 9:00. Si cambias un recordatorio aquí, vuelve a agregarlo al calendario (y borra el anterior).</p>
+
+      <form id="form-nuevo-recordatorio" class="tarjeta formulario">
+        <h3>Nuevo recordatorio</h3>
+        <label for="rec-titulo">Nombre</label>
+        <input type="text" id="rec-titulo" maxlength="60" placeholder="Ej.: Pagar el internet" required>
+        <label for="rec-dia">Día del mes (1 a 31)</label>
+        <input type="number" id="rec-dia" min="1" max="31" step="1" inputmode="numeric" required>
+        <label for="rec-monto">Monto (opcional)</label>
+        <input type="number" id="rec-monto" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        <button type="submit" class="boton">Agregar recordatorio</button>
+        <p id="mensaje-recordatorio" class="mensaje" role="status"></p>
+      </form>
     </section>
 
     <!-- ===================== PANTALLA 7: MI CUENTA (Fase 3) ===================== -->

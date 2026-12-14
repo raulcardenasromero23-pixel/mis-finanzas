@@ -380,3 +380,50 @@ body:not([data-estado="cargando"]) .cargando { display: none; }
 .tabla tr:last-child td { border-bottom: none; font-weight: 700; }
 .nota { margin-top: 10px; }
 #detalle-proyeccion { margin-top: 4px; }
+
+/* ---------- 18. FASE 5: RECORDATORIOS E INSTALACIÓN ---------- */
+/* Campanita con numerito rojo (como el globo de notificaciones de un celular) */
+.campanita { position: relative; }
+.globo {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--negativo);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.globo[hidden] { display: none; }
+
+.lista-recordatorios { list-style: none; display: flex; flex-direction: column; }
+.recordatorio-fila { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.recordatorio-textos { flex: 1; min-width: 0; }
+.casilla-grande { width: 24px; height: 24px; margin-top: 2px; accent-color: var(--positivo); flex-shrink: 0; }
+.recordatorio-estado { font-size: 0.85rem; font-weight: 600; margin-top: 4px; color: var(--texto-suave); }
+
+/* Colores según el estado (borde izquierdo como una cinta de señalización) */
+.recordatorio { border-left: 5px solid var(--borde); }
+.recordatorio.urgente { border-left-color: #e0a100; }
+.recordatorio.urgente .recordatorio-estado { color: #9a6b00; }
+.recordatorio.atrasado { border-left-color: var(--negativo); }
+.recordatorio.atrasado .recordatorio-estado { color: var(--negativo); }
+.recordatorio.hecho { border-left-color: var(--positivo); }
+.recordatorio.hecho .recordatorio-estado { color: var(--positivo); }
+.recordatorio.hecho .item-titulo { text-decoration: line-through; color: var(--texto-suave); }
+
+.proximo.atrasado { background: #fdecea; border-color: #f3c1bb; }
+.proximo .enlace { display: inline-block; margin-top: 8px; }
+
+#boton-calendario-todos { width: 100%; }
+#boton-calendario-todos[hidden] { display: none; }
+
+/* Cuando está instalada en el iPhone, respetar la "ceja" y la barra de abajo */
+.encabezado { padding-top: max(16px, env(safe-area-inset-top)); }
+.menu { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+#form-nuevo-recordatorio { margin-top: 16px; }

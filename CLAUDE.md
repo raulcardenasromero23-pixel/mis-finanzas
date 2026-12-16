@@ -112,6 +112,9 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
   - Borrar un ahorro le resta ese monto a su meta (sin dejarla en negativo). Si no hay metas, avisa que primero se creen.
   - Se quitó "Ahorro e inversión" de las categorías de gastos (los movimientos viejos con ese nombre se quedan como estaban).
   - Patrimonio no cambia: al final del mes se actualiza banco (−) e inversiones (+), como siempre. `sw.js` pasó a `mis-finanzas-v3`.
+- **16 dic 2026 — `.nojekyll`:** la publicación del "Ahorro" falló por un error temporal de GitHub (503) en el paso Jekyll.
+  Con el archivo vacío `.nojekyll`, GitHub Pages publica los archivos tal cual, sin ese paso (más rápido y con menos cosas que fallen).
+  Si algo no aparece en el celular: revisar en GitHub → pestaña **Actions** que la última publicación esté en verde.
 
 ### 🚀 Modo de trabajo desde la Fase 4 (pedido mío, 13 dic 2026)
 - **Sin modo enseñanza:** Claude construye por su cuenta, sin esperar mis respuestas ni dejarme partes para escribir.

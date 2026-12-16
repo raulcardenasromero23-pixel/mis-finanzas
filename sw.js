@@ -9,7 +9,7 @@
       así que se entregan directo de la bodega.
   Los DATOS (movimientos, metas…) no pasan por aquí: Firestore tiene su propia copia local.
 */
-const BODEGA = "mis-finanzas-v1";
+const BODEGA = "mis-finanzas-v2";
 
 const ARCHIVOS_APP = [
   "./",

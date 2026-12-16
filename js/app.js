@@ -252,6 +252,29 @@ function borrarMovimiento(id) {
 
 const formulario = document.getElementById("form-movimiento");
 
+/* Categorías según el tipo: si eliges "Gasto" solo ves las de gastos, y si eliges
+   "Ingreso" solo las de ingresos. Como un armario con dos cajones: guardamos los dos
+   grupos aparte y en el menú ponemos solo el cajón que toca.
+   (Se quitan y se ponen de verdad porque el iPhone no sabe esconder opciones con CSS.) */
+const selectorCategoria = document.getElementById("categoria");
+const gruposDeCategorias = {
+  gasto: document.getElementById("grupo-gasto"),
+  ingreso: document.getElementById("grupo-ingreso")
+};
+
+function mostrarCategoriasDe(tipo) {
+  selectorCategoria.innerHTML = "";                        // vaciamos el menú
+  selectorCategoria.appendChild(gruposDeCategorias[tipo]); // ponemos solo el grupo que toca
+  selectorCategoria.selectedIndex = 0;                     // y elegimos la primera opción
+}
+
+for (const opcion of document.querySelectorAll('input[name="tipo"]')) {
+  opcion.addEventListener("change", function () {
+    mostrarCategoriasDe(opcion.value);
+  });
+}
+mostrarCategoriasDe(document.querySelector('input[name="tipo"]:checked').value);
+
 // "Escuchar" el envío: cuando tocas Guardar, se ejecuta esta función
 formulario.addEventListener("submit", function (evento) {
   // Sin esto, el navegador recargaría la página (comportamiento antiguo de los formularios)

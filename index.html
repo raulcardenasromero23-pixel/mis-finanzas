@@ -122,7 +122,8 @@
 
         <label for="categoria">Categoría</label>
         <select id="categoria">
-          <optgroup label="Gastos">
+          <!-- JavaScript deja visible solo el grupo que corresponde al tipo elegido (Gasto o Ingreso) -->
+          <optgroup label="Gastos" id="grupo-gasto">
             <option>Comida</option>
             <option>Transporte</option>
             <option>Vivienda y servicios</option>
@@ -136,7 +137,7 @@
             <option>Ahorro e inversión</option>
             <option>Otros gastos</option>
           </optgroup>
-          <optgroup label="Ingresos">
+          <optgroup label="Ingresos" id="grupo-ingreso">
             <option>Sueldo / trabajo</option>
             <option>Freelance / proyectos</option>
             <option>Regalos / mesada</option>

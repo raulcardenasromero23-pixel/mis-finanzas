@@ -101,6 +101,10 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 
 - Probado por mí: instalada en el iPhone desde Safari y funcionando (14 dic 2026).
 
+### Mejoras después de la entrega
+- **16 dic 2026 — Categorías según el tipo:** al elegir "Gasto" el menú muestra solo categorías de gastos; al elegir "Ingreso", solo las de ingresos.
+  Los grupos se quitan y se ponen del menú con JavaScript (el iPhone no esconde opciones con CSS). `sw.js` pasó a `mis-finanzas-v2`.
+
 ### 🚀 Modo de trabajo desde la Fase 4 (pedido mío, 13 dic 2026)
 - **Sin modo enseñanza:** Claude construye por su cuenta, sin esperar mis respuestas ni dejarme partes para escribir.
 - Toma decisiones razonables y las **anota** en "Decisiones de la Fase N".

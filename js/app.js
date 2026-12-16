@@ -31,11 +31,11 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch
+  collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch, increment
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { formatearDinero, formatearFecha, fechaDeHoy, mesActual } from "./utilidades.js";
-import { conectarMetas, desconectarMetas, prepararFormularioMetas } from "./metas.js";
+import { conectarMetas, desconectarMetas, prepararFormularioMetas, alCambiarMetas } from "./metas.js";
 import { conectarPatrimonio, desconectarPatrimonio, prepararFormularioPatrimonio } from "./patrimonio.js";
 import { prepararProyeccion } from "./proyeccion.js";
 import { conectarRecordatorios, desconectarRecordatorios, prepararRecordatorios } from "./recordatorios.js";
@@ -109,9 +109,12 @@ function mostrarErrorTanque(error) {
 /* ==================== 3. CÁLCULOS ====================
    Un movimiento se ve así:
    { id: 1732990000000, tipo: "gasto", monto: 4.5, categoria: "Comida",
-     fecha: "2026-11-27", nota: "Almuerzo en la U" }                        */
+     fecha: "2026-11-27", nota: "Almuerzo en la U" }
+   Un ahorro (mejora del 16 dic) además dice a qué meta fue:
+   { id: ..., tipo: "ahorro", monto: 150, categoria: "Inversión", metaId: "inicial-4", fecha, nota } */
 
-// Saldo = todos los ingresos − todos los gastos (de siempre, no solo del mes)
+// Saldo = todos los ingresos − todos los gastos − todo lo ahorrado (de siempre, no solo del mes).
+// Lo ahorrado resta porque ya no está disponible para gastar (se fue a una meta).
 function calcularSaldo(movimientos) {
   let saldo = 0;
   for (const mov of movimientos) {        // "para cada movimiento de la lista..."
@@ -147,6 +150,17 @@ function calcularGastosDelMes(movimientos) {
   return total;                                   // entregamos el resultado (al final)
 }
 
+// Suma lo que mandaste a tus metas este mes (tipo "ahorro": NO es gasto)
+function calcularAhorradoDelMes(movimientos) {
+  let total = 0;
+  for (const mov of movimientos) {
+    if (mov.tipo === "ahorro" && mov.fecha.startsWith(mesActual())) {
+      total = total + mov.monto;
+    }
+  }
+  return total;
+}
+
 
 /* ==================== 4. DIBUJO EN PANTALLA ==================== */
 
@@ -160,7 +174,7 @@ function crearFila(mov, conBotonBorrar) {
   const info = document.createElement("div");
   const titulo = document.createElement("p");
   titulo.className = "item-titulo";
-  titulo.textContent = mov.categoria;
+  titulo.textContent = (mov.tipo === "ahorro" ? "💰 " : "") + mov.categoria;
   const detalle = document.createElement("p");
   detalle.className = "item-detalle";
   detalle.textContent = formatearFecha(mov.fecha) + (mov.nota ? " · " + mov.nota : "");
@@ -171,6 +185,9 @@ function crearFila(mov, conBotonBorrar) {
   if (mov.tipo === "ingreso") {
     monto.className = "monto positivo";
     monto.textContent = "+" + formatearDinero(mov.monto);
+  } else if (mov.tipo === "ahorro") {
+    monto.className = "monto ahorro";          // azul: se guardó, no se gastó
+    monto.textContent = "→ " + formatearDinero(mov.monto);
   } else {
     monto.className = "monto negativo";
     monto.textContent = "−" + formatearDinero(mov.monto);
@@ -187,7 +204,7 @@ function crearFila(mov, conBotonBorrar) {
     boton.textContent = "×";
     boton.setAttribute("aria-label", "Borrar movimiento");
     boton.addEventListener("click", function () {
-      borrarMovimiento(mov.id);
+      borrarMovimiento(mov);
     });
     derecha.append(boton);
   }
@@ -232,18 +249,34 @@ function actualizarPantallas() {
   document.getElementById("saldo").textContent = formatearDinero(calcularSaldo(movimientos));
   document.getElementById("ingresos-mes").textContent = "+" + formatearDinero(calcularIngresosDelMes(movimientos));
   document.getElementById("gastos-mes").textContent = "−" + formatearDinero(calcularGastosDelMes(movimientos));
+  document.getElementById("ahorrado-mes").textContent = formatearDinero(calcularAhorradoDelMes(movimientos));
 
   // Listas: los 3 más recientes en Inicio, todos en el Historial
   dibujarLista("lista-ultimos", movimientos.slice(0, 3), false);
   dibujarLista("lista-historial", movimientos, true);
 }
 
-// Borra un movimiento (pregunta antes)
-function borrarMovimiento(id) {
-  if (!confirm("¿Borrar este movimiento?")) {
+// Borra un movimiento (pregunta antes).
+// Si era un ahorro, también le resta ese monto a su meta, para que todo cuadre.
+function borrarMovimiento(mov) {
+  const meta = mov.tipo === "ahorro" ? metasActuales.find(function (m) { return m.id === mov.metaId; }) : null;
+  let pregunta = "¿Borrar este movimiento?";
+  if (meta) {
+    pregunta = "¿Borrar este ahorro?\nTambién se restará " + formatearDinero(mov.monto) + " de la meta \"" + meta.nombre + "\".";
+  }
+  if (!confirm(pregunta)) {
     return;
   }
-  borrarDelTanque(id);
+  if (meta) {
+    // Lote: se borra el movimiento Y se descuenta de la meta, las dos cosas juntas
+    const lote = writeBatch(db);
+    lote.delete(doc(carpetaMovimientos(), String(mov.id)));
+    const resta = Math.min(mov.monto, meta.ahorrado); // nunca dejar la meta en negativo
+    lote.update(doc(db, "usuarios", usuarioActual.uid, "metas", meta.id), { ahorrado: increment(-resta) });
+    lote.commit().catch(mostrarErrorTanque);
+    return;
+  }
+  borrarDelTanque(mov.id);
   // No hace falta redibujar aquí: el tanque avisa del cambio y se redibuja solo.
 }
 
@@ -259,14 +292,37 @@ const formulario = document.getElementById("form-movimiento");
 const selectorCategoria = document.getElementById("categoria");
 const gruposDeCategorias = {
   gasto: document.getElementById("grupo-gasto"),
-  ingreso: document.getElementById("grupo-ingreso")
+  ingreso: document.getElementById("grupo-ingreso"),
+  ahorro: document.getElementById("grupo-ahorro")     // tercer cajón: tus metas
 };
+const rotuloCategoria = document.getElementById("rotulo-categoria");
+let metasActuales = [];   // copia de tus metas (la manda js/metas.js cada vez que cambian)
 
 function mostrarCategoriasDe(tipo) {
   selectorCategoria.innerHTML = "";                        // vaciamos el menú
   selectorCategoria.appendChild(gruposDeCategorias[tipo]); // ponemos solo el grupo que toca
   selectorCategoria.selectedIndex = 0;                     // y elegimos la primera opción
+  rotuloCategoria.textContent = tipo === "ahorro" ? "¿A qué meta va?" : "Categoría";
 }
+
+// Cada vez que cambian tus metas, rehacemos el cajón "Mis metas"
+alCambiarMetas(function (metas) {
+  metasActuales = metas;
+  const grupo = gruposDeCategorias.ahorro;
+  const elegida = selectorCategoria.value;
+  grupo.innerHTML = "";
+  for (const meta of metas) {
+    const opcion = document.createElement("option");
+    opcion.value = meta.id;            // guardamos el id para encontrar la meta exacta
+    opcion.textContent = meta.nombre;
+    grupo.append(opcion);
+  }
+  // Si estabas en "Ahorro", dejamos elegida la misma meta de antes
+  if (document.getElementById("tipo-ahorro").checked) {
+    selectorCategoria.value = elegida;
+    if (selectorCategoria.selectedIndex < 0) selectorCategoria.selectedIndex = 0;
+  }
+});
 
 for (const opcion of document.querySelectorAll('input[name="tipo"]')) {
   opcion.addEventListener("change", function () {
@@ -290,7 +346,23 @@ formulario.addEventListener("submit", function (evento) {
     nota: document.getElementById("nota").value.trim()
   };
 
-  guardarMovimiento(nuevo);
+  if (nuevo.tipo === "ahorro") {
+    // La "categoría" de un ahorro es la meta elegida
+    const meta = metasActuales.find(function (m) { return m.id === nuevo.categoria; });
+    if (!meta) {
+      alert("Primero crea tus metas en 🎯 Metas para poder ahorrar en ellas.");
+      return;
+    }
+    nuevo.metaId = meta.id;
+    nuevo.categoria = meta.nombre;
+    // Lote: se anota el movimiento Y se suma a la meta, las dos cosas juntas
+    const lote = writeBatch(db);
+    lote.set(doc(carpetaMovimientos(), String(nuevo.id)), nuevo);
+    lote.update(doc(db, "usuarios", usuarioActual.uid, "metas", meta.id), { ahorrado: increment(nuevo.monto) });
+    lote.commit().catch(mostrarErrorTanque);
+  } else {
+    guardarMovimiento(nuevo);
+  }
 
   // Limpiamos el formulario para el siguiente (pero dejamos la fecha de hoy)
   document.getElementById("monto").value = "";

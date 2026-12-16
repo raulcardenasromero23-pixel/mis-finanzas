@@ -8,6 +8,7 @@
    Definimos los colores una sola vez. Si mañana quieres otro verde,
    lo cambias aquí y se actualiza en toda la casa. */
 :root {
+  --ahorro: #2f62b8;         /* azul de "Ahorrado" (mejora del 16 dic) */
   --fondo: #f3f5f4;        /* el piso */
   --superficie: #ffffff;   /* las tarjetas */
   --texto: #1c2421;        /* texto principal */
@@ -100,12 +101,18 @@ body:not(:has(.pantalla:target)) #inicio { display: block; }
 .fila-dos .tarjeta { margin-bottom: 0; }
 .fila-dos h3 { margin-top: 0; }
 
+/* Tres tarjetas chicas en el Inicio: Ingresos · Gastos · Ahorrado */
+.fila-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fila-tres .tarjeta { margin-bottom: 0; padding: 12px 10px; }
+.fila-tres .monto { font-size: 0.95rem; white-space: nowrap; }
+
 /* ---------- 7. TEXTOS Y MONTOS ---------- */
 .etiqueta { font-size: 0.85rem; color: var(--texto-suave); }
 .monto-grande { font-size: 2rem; font-weight: 700; }
 .monto { font-weight: 600; font-variant-numeric: tabular-nums; }
 .positivo { color: var(--positivo); }
 .negativo { color: var(--negativo); }
+.ahorro { color: var(--ahorro); }   /* azul: plata que guardaste (no es gasto) */
 
 /* ---------- 8. LISTAS DE MOVIMIENTOS ---------- */
 .lista { list-style: none; }
@@ -160,7 +167,7 @@ body:not(:has(.pantalla:target)) #inicio { display: block; }
 }
 
 /* Selector Gasto / Ingreso: escondemos el círculo y pintamos la etiqueta como botón */
-.selector-tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.selector-tipo { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .selector-tipo input { display: none; }
 .selector-tipo label {
   margin: 0;
@@ -173,6 +180,7 @@ body:not(:has(.pantalla:target)) #inicio { display: block; }
 /* "+" significa: el label que va JUSTO DESPUÉS del input marcado */
 #tipo-gasto:checked + label { background: var(--negativo); color: white; border-color: var(--negativo); }
 #tipo-ingreso:checked + label { background: var(--positivo); color: white; border-color: var(--positivo); }
+#tipo-ahorro:checked + label { background: var(--ahorro); color: white; border-color: var(--ahorro); }
 
 /* ---------- 10. METAS Y BARRA DE PROGRESO ---------- */
 .meta-encabezado { display: flex; justify-content: space-between; margin-bottom: 8px; }
@@ -227,6 +235,7 @@ body:not(:has(.pantalla:target)) #inicio { display: block; }
    En celulares pequeños, las dos columnas pasan a ser una. */
 @media (max-width: 360px) {
   .fila-dos { grid-template-columns: 1fr; }
+  .fila-tres { grid-template-columns: 1fr; }
 }
 
 /* ---------- 14. FASE 2: piezas nuevas que dibuja el JavaScript ---------- */

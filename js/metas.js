@@ -17,6 +17,7 @@ let db = null;
 let uid = null;
 let metas = [];
 let dejarDeEscuchar = null;
+let avisarCambio = null;   // función que app.js nos da para enterarse cuando cambian las metas
 
 function carpeta() {
   return collection(db, "usuarios", uid, "metas");
@@ -41,13 +42,20 @@ export function conectarMetas(baseDeDatos, idUsuario) {
     metas = foto.docs.map(function (ficha) { return ficha.data(); });
     metas.sort(function (a, b) { return a.orden - b.orden; });
     dibujarMetas();
+    if (avisarCambio) avisarCambio(metas.slice());
   }, avisarError);
+}
+
+// app.js usa esto para llenar el menú "¿A qué meta va?" del tipo Ahorro
+export function alCambiarMetas(funcion) {
+  avisarCambio = funcion;
 }
 
 export function desconectarMetas() {
   if (dejarDeEscuchar) dejarDeEscuchar();
   dejarDeEscuchar = null;
   metas = [];
+  if (avisarCambio) avisarCambio([]);
 }
 
 /* ---------- Acciones ---------- */

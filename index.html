@@ -78,15 +78,19 @@
         <p class="monto-grande" id="saldo">$0.00</p>
       </div>
 
-      <!-- Dos tarjetas lado a lado: ingresos y gastos -->
-      <div class="fila-dos">
+      <!-- Tres tarjetas lado a lado: lo que entró, lo que salió y lo que guardaste -->
+      <div class="fila-tres">
         <div class="tarjeta">
-          <p class="etiqueta">Ingresos del mes</p>
+          <p class="etiqueta">Ingresos</p>
           <p class="monto positivo" id="ingresos-mes">+$0.00</p>
         </div>
         <div class="tarjeta">
-          <p class="etiqueta">Gastos del mes</p>
+          <p class="etiqueta">Gastos</p>
           <p class="monto negativo" id="gastos-mes">−$0.00</p>
+        </div>
+        <div class="tarjeta">
+          <p class="etiqueta">Ahorrado</p>
+          <p class="monto ahorro" id="ahorrado-mes">$0.00</p>
         </div>
       </div>
 
@@ -108,19 +112,22 @@
       <!-- <form> es el formulario. JavaScript "escucha" cuando se envía (ver js/app.js) -->
       <form class="tarjeta formulario" id="form-movimiento">
 
-        <!-- Selector Ingreso / Gasto (dos opciones, solo se elige una) -->
+        <!-- Selector Gasto / Ingreso / Ahorro (solo se elige uno).
+             Ahorro = mover plata a una meta: baja el saldo, pero NO cuenta como gasto -->
         <div class="selector-tipo">
           <input type="radio" id="tipo-gasto" name="tipo" value="gasto" checked>
           <label for="tipo-gasto">Gasto</label>
           <input type="radio" id="tipo-ingreso" name="tipo" value="ingreso">
           <label for="tipo-ingreso">Ingreso</label>
+          <input type="radio" id="tipo-ahorro" name="tipo" value="ahorro">
+          <label for="tipo-ahorro">💰 Ahorro</label>
         </div>
 
         <!-- Cada <label> es el rótulo; cada <input> es la casilla para escribir -->
         <label for="monto">Monto (USD)</label>
         <input type="number" id="monto" placeholder="0.00" step="0.01" min="0.01" required>
 
-        <label for="categoria">Categoría</label>
+        <label for="categoria" id="rotulo-categoria">Categoría</label>
         <select id="categoria">
           <!-- JavaScript deja visible solo el grupo que corresponde al tipo elegido (Gasto o Ingreso) -->
           <optgroup label="Gastos" id="grupo-gasto">
@@ -134,7 +141,6 @@
             <option>Entretenimiento</option>
             <option>Suscripciones</option>
             <option>Deudas</option>
-            <option>Ahorro e inversión</option>
             <option>Otros gastos</option>
           </optgroup>
           <optgroup label="Ingresos" id="grupo-ingreso">
@@ -144,6 +150,8 @@
             <option>Rendimientos de inversión</option>
             <option>Otros ingresos</option>
           </optgroup>
+          <!-- Este grupo lo llena JavaScript con tus metas (js/metas.js) -->
+          <optgroup label="Mis metas" id="grupo-ahorro"></optgroup>
         </select>
 
         <label for="fecha">Fecha</label>

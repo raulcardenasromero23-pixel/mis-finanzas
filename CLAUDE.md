@@ -31,7 +31,8 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
    - Pasivos (lo que debo): tarjeta de crédito, préstamos, otras deudas.
 ### Categorías iniciales (propuestas por Claude, se pueden editar)
 - **Ingresos:** Sueldo / trabajo, Freelance / proyectos, Regalos / mesada, Rendimientos de inversión, Otros ingresos.
-- **Gastos:** Comida, Transporte, Vivienda y servicios, Universidad y materiales, Salud (incluye ortodoncia), Seguros, Ropa y cuidado personal, Entretenimiento, Suscripciones, Deudas (pago de tarjeta o préstamo), Ahorro e inversión, Otros gastos.
+- **Gastos:** Comida, Transporte, Vivienda y servicios, Universidad y materiales, Salud (incluye ortodoncia), Seguros, Ropa y cuidado personal, Entretenimiento, Suscripciones, Deudas (pago de tarjeta o préstamo), Otros gastos.
+- **Ahorro** (tercer tipo, no es gasto): va a una de mis metas.
 
 4. **Proyección de inversión** a 8 años o más: yo pongo el aporte mensual y la tasa
    que quiero simular, y la app muestra el gráfico.
@@ -104,6 +105,13 @@ Una app de finanzas **solo para mí**, que uso en el celular y en la compu, como
 ### Mejoras después de la entrega
 - **16 dic 2026 — Categorías según el tipo:** al elegir "Gasto" el menú muestra solo categorías de gastos; al elegir "Ingreso", solo las de ingresos.
   Los grupos se quitan y se ponen del menú con JavaScript (el iPhone no esconde opciones con CSS). `sw.js` pasó a `mis-finanzas-v2`.
+- **16 dic 2026 — Tercer tipo de movimiento "💰 Ahorro"** (mover plata a una meta: no es gasto).
+  - En ✏️ Anotar: Gasto · Ingreso · 💰 Ahorro. Con Ahorro, el menú dice "¿A qué meta va?" y muestra mis metas.
+  - Se guarda como `{ tipo: "ahorro", monto, categoria: nombre de la meta, metaId, fecha, nota }` y en el mismo lote (`writeBatch`) le suma el monto a la meta con `increment()`.
+  - Baja el **Saldo disponible**, NO suma a **Gastos**. Inicio tiene una tercera tarjeta azul **Ahorrado** (del mes).
+  - Borrar un ahorro le resta ese monto a su meta (sin dejarla en negativo). Si no hay metas, avisa que primero se creen.
+  - Se quitó "Ahorro e inversión" de las categorías de gastos (los movimientos viejos con ese nombre se quedan como estaban).
+  - Patrimonio no cambia: al final del mes se actualiza banco (−) e inversiones (+), como siempre. `sw.js` pasó a `mis-finanzas-v3`.
 
 ### 🚀 Modo de trabajo desde la Fase 4 (pedido mío, 13 dic 2026)
 - **Sin modo enseñanza:** Claude construye por su cuenta, sin esperar mis respuestas ni dejarme partes para escribir.
